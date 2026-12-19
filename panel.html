@@ -1,0 +1,535 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GradeLink</title><style>
+*{box-sizing:border-box}body{margin:0;background:#101114;color:#f0f0f2;font:14px system-ui,sans-serif;user-select:none;-webkit-user-select:none}main{max-width:940px;margin:auto;padding:16px 16px 28px}header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}h1{font-size:22px;margin:0;letter-spacing:-1px}small{color:#999da7}#status{font-size:11px;color:#aaa;max-width:170px;text-align:right}#status.good{color:#8edca7}button{color:inherit;background:#24262c;border:1px solid #353842;border-radius:9px;padding:11px;font:inherit;cursor:pointer;touch-action:manipulation}button:active{background:#454955}button:disabled{opacity:.42}h2{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:#999da7;margin:17px 0 9px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar button{flex:1;white-space:nowrap}.wheelgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:#1a1c21;border:1px solid #292d35;border-radius:13px;padding:10px;min-width:0}.cardhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.cardhead b{font-size:13px}.state{font-size:9px;color:#81848f}.wheel{position:relative;aspect-ratio:1;width:min(100%,148px);margin:auto;border-radius:50%;background:conic-gradient(#ef5256,#edda68,#6bd578,#6edce0,#6775ef,#cc70d9,#ef5256);padding:9px;touch-action:none;cursor:grab}.wheel:before{content:'';display:block;border-radius:50%;width:100%;height:100%;background:radial-gradient(circle,#2a2c33 12%,#22252d 69%,#14161a 100%);box-shadow:0 0 0 2px #15161a}.cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border:1px solid #eee;border-radius:50%;pointer-events:none;box-shadow:0 0 0 3px #0005}.wheel.active{filter:brightness(1.25)}.dial{display:flex;align-items:center;justify-content:center;margin-top:10px;height:37px;border:1px solid #3b3d45;border-radius:7px;background:repeating-linear-gradient(90deg,#30323a 0 3px,#23252c 3px 7px);touch-action:none;font-size:11px;color:#ddd;cursor:ew-resize}.dial span{background:#22252c;padding:3px 8px;border-radius:5px;pointer-events:none}.adjustgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.adjust{touch-action:none;background:#1a1c21;border:1px solid #30333c;border-radius:10px;min-height:60px;padding:10px;cursor:ew-resize}.adjust b{display:block;font-size:12px}.adjust .track{height:11px;margin-top:9px;background:repeating-linear-gradient(90deg,#777b87 0 1px,transparent 1px 8px);border-radius:4px;opacity:.65}.unmapped{opacity:.45}.active{outline:1px solid #98a4ce}.notice{margin-top:15px;color:#979aa5;font-size:12px;line-height:1.5}.mode{display:flex;align-items:center;gap:8px}.mode input{accent-color:#b4c6ff;width:18px;height:18px}#pair{margin-top:12px;padding:12px;border:1px solid #383b45;border-radius:9px}#pair input{width:100%;margin:8px 0;color:white;background:#202228;border:1px solid #555;padding:10px;border-radius:8px}#pair[hidden]{display:none}@media(min-width:650px){.wheelgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.adjustgrid{grid-template-columns:repeat(3,minmax(0,1fr))}} 
+
+:root{color-scheme:dark;--bg:#111317;--accent:#f4b866}body{background:var(--bg)}main{max-width:1100px;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}header{margin-bottom:10px}h1{font-size:23px;letter-spacing:-.9px}h1 span{color:var(--accent)}small{font-size:10px;letter-spacing:1px}.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:9px 0}.tools button{padding:8px 12px;font-size:12px}.toolbar button{padding:9px 8px;font-size:12px}.tabs{display:flex;gap:5px;margin:12px 0}.tabs button{flex:1;font-size:12px;padding:9px}.tabs button[aria-selected=true]{background:#3d3123;border-color:#86683c;color:#ffce89}.card{background:linear-gradient(145deg,#22262d,#191c22);border-color:#333740}.cardhead{margin-bottom:8px}.wheel{width:min(100%,145px);padding:8px;background:conic-gradient(#e85b6c,#edc16b,#76cf8a,#71cdd7,#7980e1,#c17cbf,#e85b6c)}.wheel:before{background:radial-gradient(circle,#282b31 0%,#20232a 64%,#111319 100%)}.wheel:after{content:'';position:absolute;inset:18%;border:1px solid #ffffff16;border-radius:50%;pointer-events:none}.dial{height:38px}.adjust{min-height:62px;display:flex;flex-direction:column;justify-content:center}.adjustgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.prefs{display:grid;gap:12px;max-width:480px}.prefs label{display:flex;align-items:center;gap:9px}.prefs input[type=range]{flex:1;accent-color:var(--accent)}.danger{border-color:#804b4b;color:#ffb3b3}#status{max-width:220px;font-size:11px}#status.good{color:#8edca7}.subline{font-size:11px;color:#a5a9b4;margin-top:5px}.notice{font-size:11px}.hidden,[hidden]{display:none!important}.demo{color:#ffce89}.profile{font-size:11px;color:#b4b5be}.toolbar{gap:6px}.toolbar button{min-width:70px}.stepgrid{display:flex;gap:6px;margin-top:8px}.stepgrid button{flex:1;font-size:11px;padding:6px}.stepgrid button:disabled{opacity:.4}
+@media(min-width:650px){.wheelgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.adjustgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(orientation:landscape) and (max-height:520px){main{padding:7px 12px}header{margin-bottom:5px}h1{font-size:19px}.tabs{margin:6px 0}.tabs button,.toolbar button{padding:6px}.wheelgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.wheel{width:min(100%,max(68px,calc(100dvh - 206px)),140px);padding:6px}.card{padding:7px}.cardhead{margin-bottom:6px}.dial{height:28px;margin-top:6px}.stepgrid{margin-top:5px}.stepgrid button{padding:4px}.notice{margin-top:6px}h2{margin:6px 0}.tools{margin:5px 0}.tools button{padding:6px 9px}.adjustgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.adjust{min-height:48px;padding:7px}}
+
+.tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}.tabs button{flex:1 0 auto;white-space:nowrap}.keygrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.keytile{position:relative;display:flex;min-width:0;background:#1d2026;border:1px solid #343943;border-radius:10px;overflow:hidden}.keytile>button[data-key]{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:58px;min-width:0;border:0;border-radius:0;background:none;text-align:left;padding:9px 25px 9px 10px}.keytile>button b{font-size:12px;line-height:1.25}.keytile>button small{letter-spacing:0;font-size:10px;color:#a7acb6}.keytile .star{position:absolute;right:2px;top:2px;padding:3px 6px;border:0;background:none;color:#969ca7;font-size:16px}.keytile .star.on{color:#f4b866}.intro{font-size:12px;color:#aaaeb7;margin:8px 0}.keytile.major{background:#3a3022;border-color:#7b633c}.keytile.major b{color:#ffce89}.keytile.warn{border-color:#70494b}.compact .keytile>button[data-key]{min-height:48px}.toolbar button{min-width:55px}button:focus-visible{outline:2px solid #f4b866} @media(min-width:650px){.keygrid{grid-template-columns:repeat(5,minmax(0,1fr))}} @media(orientation:landscape) and (max-height:520px){.keygrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.keytile>button[data-key]{min-height:45px;padding:6px 23px 6px 8px}.intro{margin:5px 0}.keytile>button b{font-size:11px}.keytile>button small{font-size:9px}.tabs button{padding:6px 8px}} @media(max-width:390px) and (orientation:portrait){.keygrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+dialog{background:#24262c;color:#fff;border:1px solid #5c606c;border-radius:14px;width:min(420px,90vw);padding:18px}dialog::backdrop{background:#000a}button[data-key]:active{background:#484034!important}.resetbtn{font-size:11px;padding:5px 8px;touch-action:manipulation}.cardhead{gap:5px}.state{white-space:nowrap}.dial span{font-size:10px}.adjcard{background:#1a1c21;border:1px solid #30333c;border-radius:10px;padding:8px;min-width:0}.adjcard .adjust{padding:6px;border:0;background:#252831;min-height:42px}.track{pointer-events:none}.dial,.adjust{touch-action:pan-y}.wheel{touch-action:none}.tabs{touch-action:pan-x;overscroll-behavior-x:contain}.masterlabel{display:flex;justify-content:space-between;gap:4px;align-items:center;margin-top:5px;font-size:10px;color:#bbb}.cross{z-index:1;background:#fff3}.resetbtn:disabled{opacity:.45}body{overflow-y:auto}main{padding-bottom:32px}
+/* Manual panel orientation. The rotated surface owns scrolling. */
+#rotatePanel{font-size:11px;padding:8px 10px;white-space:nowrap;flex-shrink:0}
+.header-right{display:flex;align-items:center;gap:8px;min-width:0}.header-right>div{min-width:0}
+/* The viewport shell clips to the actual visible browser area, not the layout viewport.
+   Center the swapped-size surface before rotation so no edge can be displaced. */
+html{overflow-x:hidden}body{min-width:0;margin:0}main{min-width:0;overflow-x:hidden}
+body.panel-rotated{overflow:hidden;position:fixed;inset:0}
+body.panel-rotated #panelShell{position:fixed;left:var(--view-x);top:var(--view-y);width:var(--view-w);height:var(--view-h);overflow:hidden;isolation:isolate}
+body.panel-rotated main{position:absolute;left:50%;top:50%;margin:0;width:var(--panel-w);height:var(--panel-h);max-width:none;max-height:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;transform-origin:center center;transform:translate(-50%,-50%) rotate(var(--panel-angle,90deg));padding:8px 12px 24px;scrollbar-width:thin}
+body.panel-rotated .toolbar{flex-wrap:wrap}body.panel-rotated .dial,body.panel-rotated .adjust{touch-action:pan-y}
+header{min-width:0}header>div:first-child{min-width:0}.header-right{flex:0 1 auto}#status{overflow-wrap:anywhere}.cardhead b{min-width:0;overflow-wrap:anywhere}.cardhead{flex-wrap:wrap}.resetbtn{flex-shrink:0}.prefs label{min-width:0}.prefs input[type=range]{min-width:0}
+body.layout-landscape .wheelgrid,body.layout-landscape .adjustgrid{grid-template-columns:repeat(4,minmax(0,1fr))}body.layout-landscape.panel-medium .wheelgrid,body.layout-landscape.panel-medium .adjustgrid{grid-template-columns:repeat(2,minmax(0,1fr))}body.layout-landscape.panel-medium .keygrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+body.panel-rotated dialog{position:fixed;inset:auto;left:calc(var(--view-x) + var(--view-w) / 2);top:calc(var(--view-y) + var(--view-h) / 2);margin:0;width:min(420px,calc(var(--panel-w) - 32px));max-height:calc(var(--panel-h) - 24px);max-width:none;transform:translate(-50%,-50%) rotate(var(--panel-angle,90deg));overflow:auto}
+body.layout-landscape .wheelgrid{grid-template-columns:repeat(4,minmax(0,1fr))}body.layout-landscape .adjustgrid{grid-template-columns:repeat(4,minmax(0,1fr))}body.layout-landscape .keygrid{grid-template-columns:repeat(6,minmax(0,1fr))}body.layout-landscape .wheel{width:min(100%,max(68px,calc(var(--panel-h) - 206px)),140px)}body.layout-landscape .card{padding:7px}body.layout-landscape .dial{height:28px;margin-top:6px}body.layout-landscape .tabs{margin:6px 0}body.layout-landscape .tabs button,body.layout-landscape .toolbar button{padding:6px}body.layout-landscape .keytile>button[data-key]{min-height:45px;padding:6px 23px 6px 8px}
+body.layout-portrait .wheelgrid,body.layout-portrait .adjustgrid{grid-template-columns:repeat(2,minmax(0,1fr))}body.layout-portrait .keygrid{grid-template-columns:repeat(3,minmax(0,1fr))}body.layout-portrait .wheel{width:min(100%,145px)}body.layout-portrait .dial{height:38px}body.layout-portrait .card{padding:10px}body.layout-portrait .keytile>button[data-key]{min-height:58px}body.layout-portrait.panel-narrow .keygrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.layout-landscape.panel-medium .wheelgrid,body.layout-landscape.panel-medium .adjustgrid{grid-template-columns:repeat(2,minmax(0,1fr))}body.layout-landscape.panel-medium .keygrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.layout-landscape .cardhead{gap:3px}body.layout-landscape .resetbtn{padding:4px 6px}body.layout-landscape .wheel{width:min(100%,max(68px,calc(var(--panel-h) - 180px)),140px)}
+
+body.layout-landscape header{margin-bottom:4px}body.layout-landscape h1{font-size:19px}body.layout-landscape header>div:first-child>small{display:none}body.layout-landscape .cardhead{margin-bottom:4px}body.layout-landscape .masterlabel{margin-top:3px}body.layout-landscape .tools{margin:5px 0}body.layout-landscape .tools button{padding:5px 9px}body.layout-landscape .wheel{width:min(100%,max(64px,calc(var(--panel-h) - 245px)),132px)}
+
+/* Shared workspace shortcuts: compact and collapsible on every control page. */
+.workspace-bar{margin:8px 0 6px;padding:5px 7px 7px;border:1px solid #333740;border-radius:9px;background:#191c21}
+.workspace-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#a9adb7;font-size:11px;font-weight:600;letter-spacing:.25px}
+#toggleWorkspace{padding:3px 9px;font-size:11px;line-height:1.4;background:#262930}
+#pageKeys{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:5px}
+#pageKeys .keytile{border-radius:6px;background:#24272e;border-color:#363b45}
+#pageKeys .keytile>button[data-key]{padding:5px 18px 5px 6px;min-height:34px;gap:1px}
+#pageKeys .keytile>button b{font-size:11px;overflow-wrap:anywhere}
+#pageKeys .keytile>button small{display:none}
+#pageKeys .star{font-size:13px;padding:2px 3px;top:1px;right:1px}
+#pageKeys .keytile.major b{color:#f0f0f2}
+body.layout-landscape #pageKeys{grid-template-columns:repeat(7,minmax(0,1fr))}
+body.layout-landscape.panel-medium #pageKeys{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.layout-landscape .workspace-bar{margin:5px 0;padding:3px 6px 5px}
+body.layout-landscape #pageKeys .keytile>button[data-key]{min-height:30px}
+/* Global screen controls remain reachable while scrolling in either orientation. */
+body:not(.panel-rotated),body:not(.panel-rotated) main{overflow:visible}
+header{position:sticky;top:0;z-index:20;background:var(--bg);padding:5px 0;box-shadow:0 1px 0 #ffffff12}
+.header-right{flex-wrap:wrap;justify-content:flex-end;gap:5px}
+.screen-actions{display:flex;gap:5px;flex-shrink:0;align-items:center}
+#full,#rotatePanel{font-size:11px;padding:8px 9px;white-space:nowrap;min-height:32px}
+#full[aria-pressed=true]{color:#ffce89;border-color:#86683c;background:#3d3123}
+body.panel-narrow header{align-items:flex-start;flex-wrap:wrap;gap:4px}
+body.panel-narrow .header-right{flex:1 1 auto;justify-content:space-between}
+body.panel-narrow header>div:first-child>small{display:none}
+body.layout-landscape header{padding:3px 0}
+
+#previewToggle{font-size:11px;padding:8px 9px;white-space:nowrap;min-height:32px}
+#previewToggle[aria-pressed=true]{color:#ffce89;border-color:#86683c;background:#3d3123}
+body.preview-mode main> .toolbar,body.preview-mode #workspaceBar,body.preview-mode nav.tabs,body.preview-mode main>section:not(#page-preview),body.preview-mode #hint{display:none!important}
+body.preview-mode #panelShell main{display:flex;flex-direction:column;height:var(--panel-h,100dvh);max-width:none;padding:5px 8px 8px;overflow:hidden}
+body.preview-mode main>header{flex:none;margin-bottom:3px;position:relative}
+body.preview-mode main>#pair:not([hidden]){flex:none}
+#page-preview:not([hidden]){display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;margin:0;gap:4px}
+.preview-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;color:#a9adb7;font-size:11px}.preview-head select{background:#25282e;color:inherit;border:1px solid #43464f;border-radius:6px;padding:5px;font:inherit}
+.preview-stage{background:#000;position:relative;flex:1 1 0;min-height:0;min-width:0;width:100%;border:1px solid #30333b;border-radius:6px;overflow:hidden}
+#previewImage{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}#previewMessage{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#bbb;font-size:12px;padding:16px;background:#000}
+#previewImage[hidden],#previewMessage[hidden]{display:none!important}.screen-actions{flex-wrap:wrap}
+#flipPanel{font-size:11px;padding:8px 9px;white-space:nowrap;min-height:32px}#flipPanel[aria-pressed=true]{color:#ffce89;border-color:#86683c;background:#3d3123}#workspaceLive{font-size:11px;color:#a9adb7}#pageKeys .keytile.current-page{border-color:#f4b866;background:#493923}.screen-actions{max-width:100%;flex-wrap:wrap}
+
+/* Larger touch targets: apply after all legacy compact/rotation rules. */
+button{min-height:48px;min-width:48px;font-size:14px;line-height:1.2;padding:10px 12px}
+#full,#rotatePanel,#flipPanel,#previewToggle{min-height:48px;min-width:48px;font-size:13px;padding:9px 10px}
+header{gap:6px}.header-right{flex:1 1 auto;justify-content:flex-end;min-width:0}.screen-actions{gap:6px;flex:0 1 auto;min-width:0}
+body.layout-portrait header{flex-wrap:wrap;align-items:center}
+body.layout-portrait header>div:first-child{flex:1 0 auto}
+body.layout-portrait .header-right{flex:1 1 100%;flex-wrap:wrap;justify-content:space-between}
+body.layout-portrait .screen-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+body.layout-portrait .screen-actions button{white-space:normal}
+body.layout-landscape.panel-medium .screen-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.toolbar,.tools{gap:8px}.tabs{gap:8px}
+body .toolbar button,body.layout-landscape .toolbar button,body .tabs button,body.layout-landscape .tabs button,body .tools button,body.layout-landscape .tools button{min-height:48px;font-size:14px;padding:10px 12px}
+body.layout-portrait .toolbar button{flex:1 1 28%}
+body.layout-landscape .toolbar button{flex:1 1 auto}
+body .keygrid,body.layout-portrait .keygrid,body.layout-portrait.panel-narrow .keygrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body.layout-landscape .keygrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+body.layout-landscape.panel-medium .keygrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.layout-landscape:not(.panel-medium) .keytile>button[data-key]{min-height:66px}
+body .keytile>button[data-key],body.layout-portrait .keytile>button[data-key],body.layout-landscape .keytile>button[data-key]{min-height:70px;padding:10px 8px;overflow-wrap:anywhere;gap:5px}
+body .keytile>button b{font-size:14px;line-height:1.25}body .keytile>button small{font-size:11px}
+body .keytile .star,body #pageKeys .star{position:static;flex:0 0 44px;align-self:stretch;min-width:44px;min-height:48px;padding:0;font-size:19px;border-left:1px solid #ffffff15;border-radius:0;display:grid;place-items:center}
+body #pageKeys,body.layout-landscape.panel-medium #pageKeys{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:7px}
+body.layout-landscape:not(.panel-medium) #pageKeys{grid-template-columns:repeat(4,minmax(0,1fr))}
+body #pageKeys .keytile>button[data-key],body.layout-landscape #pageKeys .keytile>button[data-key]{min-height:52px;padding:8px;gap:2px}
+body #pageKeys .keytile>button b{font-size:13px}
+#toggleWorkspace{min-height:48px;font-size:13px;padding:8px 12px}
+body .resetbtn,body.layout-landscape .resetbtn{min-height:48px;min-width:48px;font-size:13px;padding:8px 10px}
+body .dial,body.layout-portrait .dial,body.layout-landscape .dial{height:48px}
+body .adjcard .adjust{min-height:54px;padding:9px}
+body .prefs label{min-height:48px}body .prefs input[type=checkbox]{width:24px;height:24px;flex:none}
+body .prefs input[type=range]{min-height:44px}.preview-head select{min-height:48px;font-size:13px;max-width:100%}
+/* Keep larger controls within the existing preview viewport and rotated shell. */
+body.preview-mode .header-right{justify-content:space-between}
+body.layout-landscape:not(.panel-medium) .header-right{flex-wrap:wrap}
+
+/* Native scrolling when upright, frame-paced inertial scrolling when transformed. */
+html{scroll-behavior:auto}
+body:not(.panel-rotated) .tabs{touch-action:auto;overscroll-behavior-x:contain}
+body.panel-rotated main{scroll-behavior:auto;touch-action:auto}body.panel-rotated .tabs{scroll-behavior:auto;touch-action:pan-x pan-y pinch-zoom}
+body.panel-rotated main{overflow-anchor:none}
+
+/* Scrolling performance: isolate sticky header, allow native touch panning. */
+header{isolation:isolate;transform:translateZ(0)}
+body.panel-rotated main{touch-action:auto}
+body.panel-rotated .tabs,.tabs{touch-action:auto}
+body .dial,body .adjust,body.panel-rotated .dial,body.panel-rotated .adjust{touch-action:pan-y}
+.wheel{touch-action:none}
+/* Only quarter-turn rotation needs a local-axis fallback on Chromium. */
+body.sideways-scroll main,body.sideways-scroll .tabs{touch-action:none}
+body.sideways-scroll .dial,body.sideways-scroll .adjust{touch-action:none}
+/* Lite: retain amber palette and touch targets; avoid expensive effects. */
+.card{background:#1d2026}.wheel.active{filter:none}.wheel:before,.cross,header{box-shadow:none}header{transform:none}button,.card,.keytile,.wheel,.cross{transition:none!important;animation:none!important}
+/* New tools keep the Lite palette; no continuous animation. */
+.feature-card{background:#1b1e24;border:1px solid #343943;border-radius:10px;padding:12px;margin:8px 0;min-width:0}
+.feature-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.feature-head b{font-size:14px}.feature-card select,.feature-card input[type=text],#scopeMode{min-width:0;background:#22262d;border:1px solid #41454f;border-radius:7px;color:#eee;padding:9px;font:inherit}
+.feature-card select{max-width:100%;flex:1}.feature-card input[type=text]{width:100%;user-select:text;-webkit-user-select:text}
+.feature-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0}.feature-row button{min-height:42px;flex:1}.feature-row label{flex:1;min-width:100px}
+.feature-row .select-wide{flex:1 1 160px}.deck-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:5px;padding:5px 0;border-bottom:1px solid #30343b}.deck-item button{padding:7px 10px;min-height:38px}.deck-item span{overflow-wrap:anywhere}
+.deck-grid{grid-template-columns:repeat(var(--deck-cols,3),minmax(0,1fr))!important}.deck-grid .keytile button[data-key]{min-height:68px}
+.jog-wrap{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}.jog{width:clamp(126px,42vw,190px);aspect-ratio:1;touch-action:none!important;border-radius:50%;background:repeating-conic-gradient(from -2deg,#6b6f77 0 1.5deg,#24272e 1.5deg 15deg);padding:13px;border:1px solid #535964;position:relative;cursor:grab}
+.jog-ring{position:absolute;inset:13px;border-radius:50%;background:#22262d;border:1px solid #4b5059;display:flex;flex-direction:column;justify-content:center;align-items:center;pointer-events:none;color:#eee}
+.jog-marker{position:absolute;inset:3px;border-radius:50%;pointer-events:none}.jog-marker:after{content:'';position:absolute;width:5px;height:11px;top:0;left:calc(50% - 2.5px);background:#f4b866;border-radius:4px}.jog[aria-disabled=true]{opacity:.55}
+.scope-panel{height:clamp(65px,19vh,120px);flex:none;background:#0d0f13;border:1px solid #3b4049;border-radius:6px;overflow:hidden}.scope-panel canvas{width:100%;height:100%;display:block}
+.preview-head{flex-wrap:wrap}.speed-control{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0 10px}.speed-control button{flex:1;min-height:40px}.speed-control button[aria-pressed=true]{color:#ffce89;border-color:#946a39;background:#3d3123}
+#macroState,#connectionInfo{font-size:12px;color:#aaaeb7;line-height:1.5;overflow-wrap:anywhere}
+/* Landscape fit: the control surface fits the visible viewport. */
+#landscapeWorkspace,.fit-pager{display:none}
+body.layout-landscape:not(.panel-rotated){overflow:hidden}
+body.layout-landscape:not(.panel-rotated) #panelShell{width:100%;height:var(--panel-h,100dvh);overflow:hidden}
+body.layout-landscape:not(.preview-mode) #panelShell main{
+ display:flex;flex-direction:column;gap:4px;width:var(--panel-w,100%);height:var(--panel-h,100dvh);max-width:none;max-height:none;padding:4px max(6px,env(safe-area-inset-right)) 4px max(6px,env(safe-area-inset-left));overflow:hidden
+}
+body.layout-landscape main>header{flex:0 0 auto;position:relative;flex-wrap:nowrap;align-items:center;gap:5px;margin:0;padding:0;min-height:34px}
+body.layout-landscape header>div:first-child{flex:none}
+body.layout-landscape header h1{font-size:19px;white-space:nowrap}
+body.layout-landscape .header-right,body.layout-landscape:not(.panel-medium) .header-right{flex:1 1 auto;flex-wrap:nowrap;justify-content:flex-end;gap:6px;min-width:0}
+body.layout-landscape .screen-actions{display:flex;flex-wrap:nowrap;gap:4px;flex:0 0 auto;align-items:center}
+body.layout-landscape #full,body.layout-landscape #rotatePanel,body.layout-landscape #flipPanel,body.layout-landscape #previewToggle{min-height:34px;min-width:34px;font-size:11px;padding:5px 7px;white-space:nowrap}
+body.layout-landscape #status{font-size:10px;line-height:1.15;max-width:140px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+body.layout-landscape #profile{font-size:9px;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+body.layout-landscape:not(.preview-mode) main>.toolbar{flex:none;display:flex;flex-wrap:nowrap;gap:4px;margin:0}
+body.layout-landscape:not(.preview-mode) main>.toolbar>button{flex:1 1 0;min-width:0;min-height:36px;font-size:12px;padding:5px 6px}
+body.layout-landscape:not(.preview-mode) #workspaceBar{display:none}
+body.layout-landscape:not(.preview-mode) #landscapeWorkspace{display:block;flex:1.45 1 0;min-width:85px;max-width:180px;min-height:36px;align-self:stretch;background:#22262d;color:#f0f0f2;border:1px solid #41454f;border-radius:7px;padding:4px 5px;font:12px system-ui,sans-serif}
+body.layout-landscape:not(.preview-mode) main>.tabs{flex:0 0 auto;display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;overflow-y:hidden;margin:0;scrollbar-width:none}
+body.layout-landscape:not(.preview-mode) main>.tabs::-webkit-scrollbar{display:none}
+body.layout-landscape:not(.preview-mode) main>.tabs>button{flex:1 0 auto;min-height:34px;min-width:0;font-size:12px;padding:5px 8px;white-space:nowrap}
+body.layout-landscape:not(.preview-mode) main>section:not([hidden]){flex:1 1 0;min-height:0;min-width:0;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+body.layout-landscape:not(.preview-mode) #hint,body.layout-landscape:not(.preview-mode) main>section>.intro,body.layout-landscape:not(.preview-mode) #page-primary>.subline,body.layout-landscape:not(.preview-mode) #page-color>.subline,body.layout-landscape:not(.preview-mode) #page-wheels>.tools{display:none}
+body.layout-landscape .speed-control{flex:0 0 auto;gap:4px;margin:0}
+body.layout-landscape .speed-control button{min-height:33px;font-size:12px;padding:4px 9px}
+body.layout-landscape .wheelgrid,body.layout-landscape.panel-medium .wheelgrid{flex:1 1 0;min-height:0;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;container-type:size;align-items:stretch}
+body.layout-landscape .wheelgrid .card{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;align-items:center;min-height:0;min-width:0;padding:5px;gap:3px;overflow:hidden}
+body.layout-landscape .cardhead{display:flex;flex-wrap:nowrap;gap:3px;margin:0;min-width:0}
+body.layout-landscape .cardhead b{font-size:12px;line-height:1.1;overflow-wrap:anywhere}
+body.layout-landscape .state{font-size:9px;flex:none}
+body.layout-landscape .resetbtn{min-width:34px;min-height:32px;padding:3px 6px;font-size:0;flex:none;line-height:1}
+body.layout-landscape .resetbtn:before{content:'↺';font-size:19px}
+body.layout-landscape .wheel{margin:auto;width:min(100%,140px,max(42px,calc(var(--panel-h,350px) - 240px)));width:min(100%,150px,max(32px,calc(100cqh - 84px)));aspect-ratio:1;min-height:0;max-height:100%;padding:5px;align-self:center;justify-self:center}
+body.layout-landscape .masterlabel{font-size:10px;margin:0;line-height:1.1;white-space:nowrap}
+body.layout-landscape .dial{height:33px;margin:0;font-size:11px;min-height:0}
+body.layout-landscape .dial span{font-size:10px}
+body.layout-landscape .fit-grid{flex:1 1 0;min-height:0;min-width:0;display:grid;grid-template-columns:repeat(var(--fit-columns,5),minmax(0,1fr))!important;grid-template-rows:repeat(var(--fit-rows,1),minmax(0,1fr));gap:5px;overflow:hidden}
+body.layout-landscape .fit-grid .keytile{min-height:0;min-width:0;align-items:stretch;border-radius:7px}
+body.layout-landscape .fit-grid .keytile>button[data-key]{min-height:0;min-width:0;height:100%;padding:4px 5px;gap:2px;overflow:hidden}
+body.layout-landscape .fit-grid .keytile>button b{font-size:12px;line-height:1.15;overflow-wrap:anywhere}
+body.layout-landscape .fit-grid .keytile>button small{font-size:10px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.layout-landscape .fit-grid .star{flex:0 0 30px;min-width:30px;min-height:0;font-size:16px}
+body.layout-landscape .fit-grid .adjcard{display:flex;flex-direction:column;gap:3px;min-height:0;padding:4px}
+body.layout-landscape .fit-grid .adjcard .adjust{flex:1 1 0;min-height:25px;padding:3px 5px}
+body.layout-landscape .fit-grid .adjcard .track{margin-top:2px;height:8px}
+body.layout-landscape .fit-grid .adjcard .adjust small{font-size:9px;line-height:1}
+body.layout-landscape .fit-pager:not([hidden]){flex:none;display:flex;align-items:center;justify-content:center;gap:5px;height:32px}
+body.layout-landscape .fit-pager button{min-height:32px;min-width:70px;padding:3px 12px;font-size:12px}
+body.layout-landscape .fit-pager span{min-width:60px;text-align:center;font-size:11px;color:#b7bbc4}
+body.layout-landscape:not(.preview-mode) #page-transport:not([hidden]){display:grid!important;grid-template-columns:minmax(142px,26%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:4px}
+body.layout-landscape #page-transport>.feature-card{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;min-height:0;min-width:0;margin:0;padding:5px;gap:3px;overflow:hidden;container-type:size}
+body.layout-landscape #page-transport>.feature-card .feature-head{flex:none;gap:3px;margin:0;flex-wrap:nowrap}
+body.layout-landscape #page-transport>.feature-card .feature-head b{font-size:12px}
+body.layout-landscape #jogRate{font-size:10px;padding:4px;min-width:0;max-width:100%;min-height:30px}
+body.layout-landscape #page-transport .jog-wrap{flex:1 1 0;min-height:0;display:flex;justify-content:center;align-items:center}
+body.layout-landscape #page-transport .jog-wrap>button,body.layout-landscape #page-transport>.feature-card>.subline{display:none}
+body.layout-landscape #jog{width:min(100%,150px,max(40px,calc(var(--panel-h,350px) - 176px)));width:min(100%,160px,max(36px,calc(100cqh - 36px)));height:auto;min-height:0;max-height:100%;padding:8px}
+body.layout-landscape #jog .jog-ring{inset:10px;font-size:12px}
+body.layout-landscape #transportKeys{grid-column:2;grid-row:1}
+body.layout-landscape #page-transport>.fit-pager{grid-column:2;grid-row:2}
+body.layout-landscape #page-deck>.feature-card{flex:none;margin:0;padding:3px 6px}
+body.layout-landscape #page-deck>.feature-card>.feature-row{margin:0}
+body.layout-landscape #page-deck .feature-row button,body.layout-landscape #page-deck select{min-height:33px;padding:4px 8px;font-size:12px}
+body.layout-landscape #page-deck:has(#deckEditor:not([hidden])){overflow-y:auto;overscroll-behavior:contain}
+body.layout-landscape #page-deck:has(#deckEditor:not([hidden])) #deckGrid,body.layout-landscape #page-deck:has(#deckEditor:not([hidden])) .fit-pager{display:none!important}
+body.layout-landscape #page-settings:not([hidden]),body.layout-landscape #page-macros:not([hidden]){overflow:auto;overscroll-behavior:contain}
+body.layout-landscape #page-settings .prefs{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+body.layout-landscape #page-settings .prefs label{min-height:36px;font-size:12px}
+body.layout-landscape #page-settings .prefs button{min-height:36px;font-size:12px;padding:5px}
+body.layout-landscape #page-settings .prefs>.subline{grid-column:1/-1;margin:0}
+body.layout-landscape #page-macros .feature-card{margin:0;padding:7px}
+body.layout-landscape:not(.preview-mode) #page-macros:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+body.layout-landscape #macroList{min-width:0;display:grid;gap:5px}
+body.layout-landscape #pair:not([hidden]){flex:none;margin:0;padding:3px;display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:11px}
+body.layout-landscape #pair input{flex:1 1 110px;min-width:0;margin:0;padding:5px}
+body.layout-landscape #pair button{min-height:32px;min-width:36px;padding:4px 8px}
+body.layout-landscape.panel-medium #status{max-width:75px}
+body.layout-landscape.panel-medium #profile{display:none}
+body.layout-landscape.panel-medium .screen-actions{display:flex;flex-wrap:nowrap;gap:3px}
+body.layout-landscape.panel-medium #full,body.layout-landscape.panel-medium #rotatePanel,body.layout-landscape.panel-medium #flipPanel,body.layout-landscape.panel-medium #previewToggle{padding:4px 5px;font-size:10px}
+body.layout-landscape.fit-short:not(.preview-mode) #panelShell main{gap:2px}
+body.layout-landscape.fit-short main>header{min-height:28px}
+body.layout-landscape.fit-short #full,body.layout-landscape.fit-short #rotatePanel,body.layout-landscape.fit-short #flipPanel,body.layout-landscape.fit-short #previewToggle{min-height:28px;padding:3px 5px}
+body.layout-landscape.fit-short:not(.preview-mode) main>.toolbar>button,body.layout-landscape.fit-short:not(.preview-mode) #landscapeWorkspace,body.layout-landscape.fit-short:not(.preview-mode) main>.tabs>button{min-height:30px;padding:3px 5px}
+body.layout-landscape.fit-short .speed-control button{min-height:28px;padding:3px 5px}
+body.layout-landscape.fit-short .wheelgrid .card{padding:3px;gap:2px}
+body.layout-landscape.fit-short .resetbtn{min-height:28px;min-width:30px}
+body.layout-landscape.fit-short .dial{height:28px}
+body.layout-landscape.fit-short .wheel{width:min(100%,130px,max(27px,calc(100cqh - 72px)))}
+body.layout-landscape.fit-short .fit-pager:not([hidden]){height:27px}
+body.layout-landscape.fit-short .fit-pager button{min-height:27px;font-size:11px;padding:2px 8px}
+/* Allow preview itself to keep the full height, with a single compact header. */
+body.layout-landscape.preview-mode #panelShell main{height:var(--panel-h,100dvh)}
+</style></head><body><div id="panelShell"><main><header><div><h1>Grade<span>Link</span> <small>1.0</small></h1><small>EDITING &amp; COLOR CONTROL</small></div><div class="header-right"><div class="screen-actions"><button id="rotatePanel" type="button" title="Switch portrait / landscape" aria-label="Rotate panel">↻ Rotate</button><button id="full" type="button" title="Enter fullscreen" aria-label="Enter fullscreen" aria-pressed="false">⛶ Fullscreen</button><button id="flipPanel" type="button" aria-pressed="false" title="Flip the whole screen 180 degrees">↕ Flip 180°</button><button id="previewToggle" type="button" aria-pressed="false">▣ Preview</button></div><div><div id="status" role="status">Connecting…</div><div class="profile" id="profile"></div></div></div></header><div id="pair" hidden>Open the PC pairing link or enter its token (after #).<input id="tokenInput" autocomplete="off" autocapitalize="off" placeholder="Pairing token"><button id="connect">Connect</button> <button id="demo">Try demo</button></div><div class="toolbar"><button data-key="play">▶ / Ⅱ</button><button data-key="undo">↶ Undo</button><button data-key="redo">↷ Redo</button><button data-key="save">Save</button><button class="danger" id="stop">■ Stop</button><select id="landscapeWorkspace" aria-label="Resolve workspace" disabled><option value="">Workspace ▾</option><option value="media">Media</option><option value="cut_page">Cut</option><option value="edit_page">Edit</option><option value="fusion">Fusion</option><option value="color_page">Color</option><option value="fairlight">Fairlight</option><option value="deliver">Deliver</option></select></div><div id="workspaceBar" class="workspace-bar"><div class="workspace-head"><span>Resolve workspace · <span id="workspaceLive">Not detected</span></span><button id="toggleWorkspace" type="button" aria-controls="pageKeys" aria-expanded="true">Hide ▴</button></div><div class="keygrid compact" id="pageKeys" role="group" aria-label="DaVinci Resolve workspace shortcuts"></div></div><nav class="tabs" aria-label="Control pages"><button data-tab="edit" aria-selected="true">Edit</button><button data-tab="transport" aria-selected="false">Playback</button><button data-tab="wheels" aria-selected="false">Wheels</button><button data-tab="primary" aria-selected="false">Primaries</button><button data-tab="color" aria-selected="false">Nodes</button><button data-tab="deck" aria-selected="false">Decks</button><button data-tab="macros" aria-selected="false">Macros</button><button data-tab="favorites" aria-selected="false">Favorites</button><button data-tab="settings" aria-selected="false">Settings</button></nav><section id="page-edit"><div class="intro">Tap a command to edit in Resolve. No calibration needed for shortcuts.</div><div id="editKeys" class="keygrid"></div></section><section id="page-transport" hidden><div class="feature-card"><div class="feature-head"><b>Jog wheel</b><select id="jogRate" aria-label="Frames per detent"><option value="1">1 frame / step</option><option value="5">5 frames / step</option></select></div><div class="jog-wrap"><button data-key="prev_frame" aria-label="Previous frame">◀ Frame</button><div id="jog" class="jog" data-jog aria-label="Rotate to scrub frame by frame" aria-disabled="true"><div class="jog-ring"><b>JOG</b><small>Turn ↻</small><span id="jogCount">0</span></div><div class="jog-marker" id="jogMarker"></div></div><button data-key="next_frame" aria-label="Next frame">Frame ▶</button></div><p class="subline">Turn clockwise to move forward, counterclockwise to move back. Release to stop.</p></div><div id="transportKeys" class="keygrid"></div></section><section id="page-color" hidden><div id="colorKeys" class="keygrid"></div><p class="subline">Open the Color page before using node commands.</p></section><section id="page-deck" hidden><div class="feature-card"><div class="feature-row"><select id="deckChoice" aria-label="Select deck"></select><button id="deckEdit">Customize</button></div><div class="feature-row" id="deckEditor" hidden><input id="deckName" type="text" maxlength="32" placeholder="Deck name"><button id="deckNew">New deck</button><button id="deckRename">Rename</button><button id="deckDelete">Delete</button><label>Columns <select id="deckCols"><option>2</option><option>3</option><option>4</option></select></label><select id="deckAddChoice" class="select-wide" aria-label="Action to add"></select><button id="deckAdd">Add action</button><div id="deckOrder" style="width:100%"></div></div></div><div class="keygrid deck-grid" id="deckGrid"></div><div id="deckEmpty" class="notice" hidden>Customize this deck to add controls.</div></section>
+<section id="page-macros" hidden><div class="feature-card"><div class="feature-head"><b>Macro builder</b><button id="macroStop" disabled>Cancel run</button></div><p class="subline">Run up to six named shortcuts in order. Commands are sent only while Resolve is focused. Confirm before starting.</p><input id="macroName" type="text" maxlength="32" placeholder="Macro name"><div class="feature-row"><select id="macroStep" class="select-wide" aria-label="Macro step"></select><button id="macroAdd">Add step</button></div><div id="macroOrder"></div><div class="feature-row"><button id="macroSave">Save macro</button><button id="macroClear">Clear</button></div><p id="macroState" role="status"></p></div><div id="macroList"></div></section>
+<section id="page-favorites" hidden><div class="intro">Star any shortcut to add it here. Tap the star again to remove it.</div><div id="favoriteKeys" class="keygrid"></div><div id="emptyFavorites" class="notice">No favorites yet. Open Edit, Playback or Nodes to star commands.</div></section><section id="page-wheels" hidden><div class="speed-control" data-speedbar></div><div class="wheelgrid" id="wheels"></div><div class="tools"><button id="precisionToggle">Precision: off</button><span class="profile" id="mappedCount"></span></div></section><section id="page-primary" hidden><div class="speed-control" data-speedbar></div><div class="adjustgrid" id="adjustments"></div><p class="subline">Drag the adjustment strip left or right. Reset targets are mapped separately on PC.</p></section><section id="page-settings" hidden><div class="prefs"><label>Sensitivity <input id="sensitivity" type="range" min="0.25" max="8" step="0.25" value="3"><span id="sensValue">1×</span></label><label><input type="checkbox" id="precision">Precision mode (0.25×)</label><label><input type="checkbox" id="haptics" checked>Vibration feedback (if supported)</label><label><input type="checkbox" id="invert">Invert vertical wheel motion</label><label><input type="checkbox" id="followWorkspace" checked>Follow PC workspace automatically</label><button id="autoOrientation">Screen orientation: Auto</button><div id="connectionInfo" role="status">Connection check pending</div><button id="retryConnection">Check connection</button><button id="reconnect">Change pairing / reconnect</button><button id="demo2">Demo mode (no PC commands)</button><p class="subline">To return to live mode, use Change pairing or scan the PC QR again. For a home screen shortcut, use your browser menu → Add to Home screen if offered.</p></div></section><section id="page-preview" hidden><div class="preview-head"><span id="previewStats">Live viewer · connecting</span><select id="previewQuality" aria-label="Preview quality"><option value="full">Full HD · 60 FPS target</option><option value="high">720p · 30 FPS target</option><option value="low" selected>Eco · 12 FPS target</option></select><select id="scopeMode" aria-label="Preview analysis"><option value="none">Scopes off</option><option value="hist">Histogram</option><option value="wave">Luma waveform</option><option value="rgb">RGB parade</option></select></div><div class="preview-stage"><canvas id="previewImage" role="img" aria-label="Live Resolve viewer" hidden></canvas><div id="previewMessage" role="status">Waiting for viewer…</div></div><div class="scope-panel" id="scopePanel" hidden><canvas id="scopeCanvas" width="360" height="100" aria-label="Approximate preview scope"></canvas></div></section><div class="notice" id="hint">Keep Resolve focused. Shortcuts follow your current keyboard preset; Grading controls need mapping. Wheel dots track successful gestures locally, not actual Resolve values. Reset the wheel to establish a neutral reference.</div><dialog id="confirmBox"><b id="confirmTitle">Confirm timeline change</b><p id="confirmText"></p><div class="toolbar"><button id="cancelAction">Cancel</button><button class="danger" id="confirmAction">Continue</button></div></dialog></main></div><script>
+const $=id=>document.getElementById(id);let token=location.hash.slice(1), mapped=new Set(), resets=new Set(), ready=false, keyReady=false, gesture=null, lastError=0,demo=false;const status=$('status');
+if(!token)$('pair').hidden=false;$('connect').onclick=()=>{commandEpoch++;token=$('tokenInput').value.trim();if(token){demo=false;location.hash=token;$('pair').hidden=true;wakePoll()}};
+const wheelNames={lift:'Lift',gamma:'Gamma',gain:'Gain',offset:'Offset'}, adjustNames={contrast:'Contrast',saturation:'Saturation',temp:'Temperature',tint:'Tint',pivot:'Pivot',colorboost:'Color Boost',midtone:'Midtone Detail',shadows:'Shadows',highlights:'Highlights',hue:'Hue',lumamix:'Luma Mix'};
+for(const [key,name] of Object.entries(wheelNames)){$('wheels').insertAdjacentHTML('beforeend',`<div class="card"><div class="cardhead"><b>${name}</b><span class="state" data-indicator="${key}">MAP</span><button class="resetbtn" data-reset="${key}" title="Reset this wheel and master">↺ Reset</button></div><div class="wheel" data-control="${key}" data-wheel="1"><div class="cross"></div></div><div class="masterlabel"><span>Master · drag ↔</span><span class="state" data-indicator="${key}_level">MAP</span></div><div class="dial" data-control="${key}_level"><span>↔</span></div></div>`)}
+for(const [key,name] of Object.entries(adjustNames)){$('adjustments').insertAdjacentHTML('beforeend',`<div class="adjcard"><div class="cardhead"><b>${name}</b><span class="state" data-indicator="${key}">MAP</span><button class="resetbtn" data-reset="${key}">↺ Reset</button></div><div class="adjust" data-control="${key}"><div class="track"></div><small>DRAG ↔</small></div></div>`)}
+
+const actions=[["play", "Play / pause", "Space", "Playback"], ["reverse", "Play reverse", "J", "Playback"], ["pause", "Stop playback", "K", "Playback"], ["forward", "Play forward", "L", "Playback"], ["prev_frame", "Previous frame", "Left", "Playback"], ["next_frame", "Next frame", "Right", "Playback"], ["prev_edit", "Previous edit / clip", "Up", "Playback"], ["next_edit", "Next edit / clip", "Down", "Playback"], ["start", "Timeline start", "Home", "Playback"], ["end", "Timeline end", "End", "Playback"], ["mark_in", "Mark in", "I", "Playback"], ["mark_out", "Mark out", "O", "Playback"], ["marker", "Add marker", "M", "Playback"], ["split", "Split at playhead", "Ctrl+Backslash", "Edit"], ["select", "Selection tool", "A", "Edit"], ["blade", "Blade tool", "B", "Edit"], ["trim", "Trim tool", "T", "Edit"], ["snap", "Toggle snapping", "N", "Edit"], ["trim_start", "Trim start to playhead", "Shift+LeftBracket", "Edit"], ["trim_end", "Trim end to playhead", "Shift+RightBracket", "Edit"], ["insert", "Insert edit", "F9", "Edit"], ["overwrite", "Overwrite edit", "F10", "Edit"], ["replace", "Replace edit", "F11", "Edit"], ["on_top", "Place on top", "F12", "Edit"], ["cut", "Cut selection", "Ctrl+X", "Edit"], ["copy", "Copy selection", "Ctrl+C", "Edit"], ["paste", "Paste", "Ctrl+V", "Edit"], ["ripple_cut", "Ripple cut", "Ctrl+Shift+X", "Edit"], ["delete", "Delete / leave gap", "Backspace", "Edit"], ["ripple_delete", "Ripple delete", "Shift+Backspace", "Edit"], ["zoom_in", "Timeline zoom in", "Ctrl+Equals", "Edit"], ["zoom_out", "Timeline zoom out", "Ctrl+Minus", "Edit"], ["zoom_fit", "Fit timeline", "Shift+Z", "Edit"], ["undo", "Undo", "Ctrl+Z", "General"], ["redo", "Redo", "Ctrl+Shift+Z", "General"], ["save", "Save project", "Ctrl+S", "General"], ["keyboard", "Keyboard customization", "Ctrl+Alt+K", "General"], ["serial", "Add serial node", "Alt+S", "Color"], ["serial_before", "Serial before", "Shift+S", "Color"], ["parallel", "Parallel node", "Alt+P", "Color"], ["layer", "Layer node", "Alt+L", "Color"], ["node_end", "Append node", "Alt+K", "Color"], ["bypass", "Bypass all grades / Fusion", "Shift+D", "Color"], ["still", "Grab still", "Ctrl+Alt+G", "Color"], ["media", "Media page", "Shift+2", "Pages"], ["cut_page", "Cut page", "Shift+3", "Pages"], ["edit_page", "Edit page", "Shift+4", "Pages"], ["fusion", "Fusion page", "Shift+5", "Pages"], ["color_page", "Color page", "Shift+6", "Pages"], ["fairlight", "Fairlight page", "Shift+7", "Pages"], ["deliver", "Deliver page", "Shift+8", "Pages"]];actions.push(['node_prev','Previous node','','Color'],['node_next','Next node','','Color'],['node_toggle','Enable / disable selected node','','Color'],['clip_prev','Previous color clip','','Color'],['clip_next','Next color clip','','Color']);let keyLabels=Object.fromEntries(actions.map(r=>[r[0],r[2]]));let workspacePaintDirty=true;let favorites=new Set();try{favorites=new Set(JSON.parse(localStorage.getItem('gradelink-favorites')||'[]').filter(k=>Object.hasOwn(keyLabels,k)))}catch{}
+const major=new Set(['split','play','prev_frame','next_frame','edit_page','color_page','serial','bypass']);const warn=new Set(['delete','ripple_delete','ripple_cut','trim_start','trim_end','replace','overwrite']);
+function tile(r){const [id,label,combo]=r;const wrap=document.createElement('div');wrap.className='keytile'+(major.has(id)?' major':'')+(warn.has(id)?' warn':'');const btn=document.createElement('button');btn.dataset.key=id;btn.disabled=!keyReady||!keyLabels[id];const b=document.createElement('b');b.textContent=label;const sub=document.createElement('small');sub.dataset.combo=id;sub.textContent=keyLabels[id]||"Assign on PC";btn.append(b,sub);const star=document.createElement('button');star.className='star'+(favorites.has(id)?' on':'');star.textContent=favorites.has(id)?'★':'☆';star.setAttribute('aria-label','Toggle favorite '+label);star.onclick=()=>{if(favorites.has(id))favorites.delete(id);else favorites.add(id);try{localStorage.setItem('gradelink-favorites',JSON.stringify([...favorites]))}catch{}renderFavorites();for(const el of document.querySelectorAll('.keytile')){const k=el.querySelector('[data-key]')?.dataset.key,st=el.querySelector('.star');if(k===id&&st){st.classList.toggle('on',favorites.has(id));setText(st,favorites.has(id)?'★':'☆')}}};wrap.append(btn,star);return wrap}
+function renderKeys(){for(const [target,group] of [['editKeys','Edit'],['pageKeys','Pages'],['transportKeys','Playback'],['colorKeys','Color']]){$(target).replaceChildren(...actions.filter(r=>r[3]===group||(group==='Edit'&&r[3]==='General')).map(r=>{const el=tile(r);if(group==='Pages'){const b=el.querySelector('button[data-key]');b.title=r[1];b.setAttribute('aria-label',r[1]);b.querySelector('b').textContent=r[1].replace(/ page$/,'')}return el}))}renderFavorites()}
+function renderFavorites(){$('favoriteKeys').replaceChildren(...actions.filter(r=>favorites.has(r[0])).map(tile));$('emptyFavorites').hidden=favorites.size>0}
+renderKeys();
+
+let workspaceHidden=false;
+try{workspaceHidden=localStorage.getItem('gradelink-workspace-hidden')==='1'}catch{}
+function updateWorkspaceVisibility(){
+  $('pageKeys').hidden=workspaceHidden;
+  $('toggleWorkspace').setAttribute('aria-expanded',String(!workspaceHidden));
+  $('toggleWorkspace').textContent=workspaceHidden?'Show ▾':'Hide ▴';
+}
+$('toggleWorkspace').onclick=()=>{if(gesture)return;workspaceHidden=!workspaceHidden;try{localStorage.setItem('gradelink-workspace-hidden',workspaceHidden?'1':'0')}catch{}updateWorkspaceVisibility()};
+updateWorkspaceVisibility();
+
+function setText(el,value){if(el.textContent!==value)el.textContent=value}
+function say(s,good=false){setText(status,s);status.title=s;status.classList.toggle('good',good)}
+function error(e){lastError=Date.now();say(e.name==='AbortError'?'Connection timed out · reconnect USB / Wi-Fi':e.message==='Failed to fetch'?'Cannot reach PC · reconnect USB / Wi-Fi':e.message||'Connection interrupted')}
+async function request(path,body){if(demo)return path==='/status'?{mapped:[...Object.keys(wheelNames),...Object.keys(wheelNames).map(k=>k+'_level'),...Object.keys(adjustNames)],resets:[...Object.keys(wheelNames),...Object.keys(adjustNames)],enabled:true,focused:true,layout_ok:true,profile:'Demo',shortcuts:keyLabels}:{ok:true};const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),path==='/status'?2500:900);try{const r=await fetch(path,{signal:ctrl.signal,method:body?'POST':'GET',headers:{'X-GradeLink-Token':token,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store'});let d=await r.json();if(!r.ok)throw Error(d.error||'Connection failed');return d}finally{clearTimeout(timer)}}
+let nativeScrollUntil=0,polling=false,lastState='',lastConnectionError=false;
+async function poll(){
+ if(polling||document.hidden||gesture||jogActive||scrollTouch?.moved||fling||performance.now()<nativeScrollUntil)return;
+ if(!token&&!demo){$('landscapeWorkspace').disabled=true;say('Not paired');setText($('connectionInfo'),'Not paired · open the private PC pairing link');return}
+ polling=true;
+ try{
+  const began=performance.now(),epoch=commandEpoch;const d=await request('/status');if(epoch!==commandEpoch)return;if(!demo)setText($('connectionInfo'),'Connected · status round trip '+Math.round(performance.now()-began)+' ms · '+new Date().toLocaleTimeString());else setText($('connectionInfo'),'Demo · no PC connection');updateDetectedWorkspace(d);
+  const nextKey=!!(d.enabled&&d.focused),nextReady=!!(nextKey&&d.layout_ok);
+  const stateKey=JSON.stringify([d.mapped,d.resets,d.shortcuts,d.profile,nextKey,nextReady]);
+  if(stateKey!==lastState||lastConnectionError){
+   lastState=stateKey;lastConnectionError=false;
+   mapped=new Set(d.mapped||[]);resets=new Set(d.resets||[]);keyReady=nextKey;ready=nextReady;
+   if(d.shortcuts)keyLabels=d.shortcuts;
+   for(const b of document.querySelectorAll('[data-reset]')){const ok=resets.has(b.dataset.reset);b.title=ok?'Reset mapped control':'Map reset target on PC';b.setAttribute('aria-label',(ok?'Reset ':'Map reset for ')+(wheelNames[b.dataset.reset]||adjustNames[b.dataset.reset]));setText(b,ok?'↺ Reset':'↺ Map')}
+   for(const el of document.querySelectorAll('[data-combo]'))setText(el,keyLabels[el.dataset.combo]||'Assign on PC');
+   setText($('profile'),d.profile||'');setText($('mappedCount'),mapped.size+' mapped');
+   for(const el of document.querySelectorAll('[data-control]'))el.classList.toggle('unmapped',!mapped.has(el.dataset.control));
+   for(const el of document.querySelectorAll('[data-indicator]'))setText(el,mapped.has(el.dataset.indicator)?'READY':'MAP');
+   for(const el of document.querySelectorAll('[data-key]'))el.disabled=!keyReady||!keyLabels[el.dataset.key];
+   $('jog').setAttribute('aria-disabled',String(!keyReady||!keyLabels.prev_frame||!keyLabels.next_frame));$('landscapeWorkspace').disabled=!keyReady;
+  }
+  if(Date.now()-lastError>2500)say(demo?'DEMO · no PC input':!d.enabled?'Paused on PC':!d.focused?'Connected · focus Resolve':!d.layout_ok?'Ready · map wheels for grading':'Connected · ready',keyReady)
+ }catch(e){$('landscapeWorkspace').disabled=true;setText($('connectionInfo'),'Disconnected · '+e.message);$('jog').setAttribute('aria-disabled','true');ready=false;keyReady=false;lastState='';if(!lastConnectionError){for(const el of document.querySelectorAll('[data-key]'))el.disabled=true;lastConnectionError=true}error(e);if(e.message.includes('paired'))$('pair').hidden=false}
+ finally{polling=false}
+}
+let pollTimer=0;
+function schedulePoll(){clearTimeout(pollTimer);if(document.hidden||demo||!token)return;pollTimer=setTimeout(async()=>{await poll();schedulePoll()},lastConnectionError?2500:1100)}
+function wakePoll(){poll().finally(schedulePoll)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(pollTimer);else wakePoll()});
+let queue=Promise.resolve(),commandEpoch=0;function send(d,guard=()=>true){const epoch=commandEpoch;const p=queue.then(()=>{if(epoch!==commandEpoch||!guard())throw Error('Cancelled');return request('/event',d)});queue=p.catch(e=>{if(e.message!=='Cancelled')error(e)});return p}
+function panelPoint(e){const x=e.clientX,y=e.clientY;switch(lastPanelRotation){case 90:return [y,-x];case 180:return [-x,-y];case 270:return [-y,x];default:return [x,y]}}
+const positions={};function paint(el,dx,dy){const c=el.querySelector('.cross');if(!c)return;const key=el.dataset.control,p=positions[key]||[0,0];let x=p[0]+dx/3,y=p[1]+dy/3;const r=Math.hypot(x,y);if(r>35){x*=35/r;y*=35/r}positions[key]=[x,y];c.style.left=(50+x)+'%';c.style.top=(50+y)+'%'}
+function center(key){delete positions[key];const el=document.querySelector('[data-control="'+key+'"]');if(el)paint(el,0,0)}
+function reset(g){g.el.classList.remove('active')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-reset]');if(!b||gesture||macroRunning||jogActive)return;const key=b.dataset.reset;if(!resets.has(key)){error(Error('On PC map the Reset '+(wheelNames[key]||adjustNames[key])+' row first'));return}if(!ready){error(Error('Enable remote and focus Resolve Color page'));return}send({op:'reset',control:key}).then(()=>{center(key);say('Reset '+(wheelNames[key]||adjustNames[key]),true)}).catch(()=>{})});
+function flush(g){if(g.sending||g.failed||!g.started)return;if(g.dx||g.dy){let dx=Math.max(-200,Math.min(200,g.dx)),dy=Math.max(-200,Math.min(200,g.dy));g.dx-=dx;g.dy-=dy;g.sending=true;send({op:'move',id:g.id,dx,dy}).then(()=>paint(g.el,dx,dy)).catch(()=>{g.failed=true}).finally(()=>{g.sending=false;if(g.ended)finish(g)})}else if(g.ended)finish(g);else if(Date.now()-g.last>500){g.last=Date.now();g.sending=true;send({op:'ping',id:g.id}).catch(()=>{g.failed=true}).finally(()=>{g.sending=false;if(g.ended)finish(g)})}}
+function finish(g){if(g.finished||g.sending||!g.started)return;if(!g.failed&&(g.dx||g.dy)){flush(g);return}g.finished=true;send({op:'end',id:g.id}).catch(()=>{}).finally(()=>{if(gesture===g){gesture=null;clearInterval(gestureTimer);gestureTimer=0;wakePoll()}reset(g)})}
+for(const el of document.querySelectorAll('[data-control]')){el.addEventListener('pointerdown',e=>{if(e.cancelable&&el.dataset.wheel)e.preventDefault();if(macroRunning||jogActive||jogInFlight||gesture||!ready||!mapped.has(el.dataset.control)){if(!mapped.has(el.dataset.control))error(Error('Map '+el.dataset.control+' on PC'));else if(!ready)error(Error('Enable remote and focus Resolve Color page'));return}el.setPointerCapture(e.pointerId);const g={el,id:Math.random().toString(36).slice(2)+Date.now(),pointer:e.pointerId,x:panelPoint(e)[0],y:panelPoint(e)[1],dx:0,dy:0,vx:0,vy:0,started:false,sending:false,ended:false,last:Date.now()};gesture=g;gestureTimer=setInterval(()=>{if(gesture===g){if(g.failed){g.ended=true;finish(g)}else flush(g)}},25);el.classList.add('active');if($('haptics').checked&&navigator.vibrate)navigator.vibrate(12);send({op:'start',id:g.id,control:el.dataset.control}).catch(()=>{g.failed=true;g.ended=true}).finally(()=>{g.started=true;if(g.ended)finish(g)})});el.addEventListener('pointermove',e=>{const g=gesture;if(!g||g.pointer!==e.pointerId||g.ended)return;if(e.cancelable&&el.dataset.wheel)e.preventDefault();const [px,py]=panelPoint(e);let speed=Math.hypot(px-g.x,py-g.y)/Math.max(1,e.timeStamp-(g.ts||e.timeStamp-16));g.ts=e.timeStamp;let f=Number($('sensitivity').value)*(speedMode==='fine'?.25:speedMode==='fast'?Math.min(3.5,1.75+speed*.65):Math.min(2.5,1+speed*.6));let dx=(px-g.x)*f,dy=el.dataset.wheel?(py-g.y)*f*($('invert').checked?-1:1):0;g.x=px;g.y=py;g.dx+=dx;g.dy+=dy;});for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,e=>{const g=gesture;if(g&&g.pointer===e.pointerId){g.ended=true;finish(g)}})}
+let pendingAction=null,pendingMacro=null;$('cancelAction').onclick=()=>{pendingAction=null;pendingMacro=null;$('confirmBox').close()};$('confirmAction').onclick=()=>{const k=pendingAction,m=pendingMacro;pendingAction=null;pendingMacro=null;$('confirmBox').close();if(m){runMacro(m);return}if(k&&keyReady&&!gesture&&!jogActive&&!macroRunning)send({op:'key',control:k}).catch(()=>{})};$('confirmBox').addEventListener('cancel',()=>{pendingAction=null;pendingMacro=null});document.addEventListener('click',e=>{const el=e.target.closest('[data-key]');if(!el||!keyReady||gesture||jogActive||jogInFlight||macroRunning||el.disabled)return;if(el.dataset.key==='ripple_delete'||el.dataset.key==='ripple_cut'){$('confirmTitle').textContent='Confirm timeline change';$('confirmText').textContent='Remove selection and close the gap? This changes your timeline.';pendingAction=el.dataset.key;$('confirmBox').showModal();return;}if($('haptics').checked&&navigator.vibrate)navigator.vibrate(8);sendShortcut(el.dataset.key)});let gestureTimer=0;document.addEventListener('visibilitychange',()=>{if(document.hidden&&gesture){gesture.ended=true;finish(gesture)}});
+
+const workspaceTabs=Object.freeze({color_page:'wheels',edit_page:'edit',cut_page:'edit'});
+const workspaceActions=Object.freeze({media:'media',cut:'cut_page',edit:'edit_page',fusion:'fusion',color:'color_page',fairlight:'fairlight',deliver:'deliver'});
+let detectedWorkspace=null,appliedWorkspace=null,followWorkspace=true;
+try{followWorkspace=localStorage.getItem('gradelink-follow-workspace')!=='0'}catch{}
+$('followWorkspace').checked=followWorkspace;
+$('followWorkspace').onchange=()=>{followWorkspace=$('followWorkspace').checked;appliedWorkspace=null;try{localStorage.setItem('gradelink-follow-workspace',followWorkspace?'1':'0')}catch{};if(followWorkspace&&detectedWorkspace)applyWorkspace(detectedWorkspace)};
+function applyWorkspace(page){if(gesture||jogActive||macroRunning||!followWorkspace||!page)return;const tab=workspaceTabs[workspaceActions[page]];if(tab)selectTab(tab);appliedWorkspace=page}
+function updateDetectedWorkspace(d){
+ const next=d.workspace&&Object.hasOwn(workspaceActions,d.workspace)?d.workspace:null;
+ setText($('workspaceLive'),next?next[0].toUpperCase()+next.slice(1):'Not detected');$('landscapeWorkspace').value=next?workspaceActions[next]:'';
+ if(next!==detectedWorkspace||workspacePaintDirty){workspacePaintDirty=false;for(const tile of $('pageKeys').querySelectorAll('.keytile'))tile.classList.toggle('current-page',!!next&&tile.querySelector('[data-key]')?.dataset.key===workspaceActions[next]);}
+ if(next!==detectedWorkspace){detectedWorkspace=next;if(previewOn){stopPreviewLoop();previewNotice(next?'Switching viewer…':'Waiting for recognized workspace…');if(!document.hidden)fetchPreview(previewEpoch)}}
+ if(next&&next!==appliedWorkspace)applyWorkspace(next)
+}
+function selectTab(tab){if(gesture||jogActive||macroRunning)return;const b=document.querySelector('[data-tab="'+tab+'"]');if(!b)return;stopScroll();for(const t of document.querySelectorAll('[data-tab]')){const selected=t===b;t.setAttribute('aria-selected',String(selected));$('page-'+t.dataset.tab).hidden=!selected}document.querySelector('main').scrollTop=0;window.scrollTo(0,0);scheduleLandscapeFit()}
+function sendShortcut(key){return send({op:'key',control:key}).then(result=>{const tab=workspaceTabs[key];if(result.ok===true&&tab){selectTab(tab);appliedWorkspace=detectedWorkspace}}).catch(()=>{})}
+$('landscapeWorkspace').onchange=()=>{const key=$('landscapeWorkspace').value;if(key&&keyReady&&!gesture&&!jogActive&&!jogInFlight&&!macroRunning)sendShortcut(key);if(detectedWorkspace)$('landscapeWorkspace').value=workspaceActions[detectedWorkspace];else $('landscapeWorkspace').value=''};
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>selectTab(b.dataset.tab);
+let speedMode='normal';try{speedMode=localStorage.getItem('gradelink-speed')||'normal'}catch{}if(!['fine','normal','fast'].includes(speedMode))speedMode='normal';
+function prefSave(){try{localStorage.setItem('gradelink-preferences',JSON.stringify({version:5,sensitivity:$('sensitivity').value,precision:$('precision').checked,haptics:$('haptics').checked,invert:$('invert').checked}))}catch{}$('sensValue').textContent=$('sensitivity').value+'×';$('precisionToggle').textContent='Precision: '+($('precision').checked?'on':'off');for(const b of document.querySelectorAll('[data-speed]'))b.setAttribute('aria-pressed',String(b.dataset.speed===speedMode))}
+try{const p=JSON.parse(localStorage.getItem('gradelink-preferences')||'{}');for(const k of ['precision','haptics','invert'])if(typeof p[k]==='boolean')$(k).checked=p[k];if(p.sensitivity)$('sensitivity').value=p.version===5?p.sensitivity:Math.max(3,Number(p.sensitivity))}catch{}if($('precision').checked)speedMode='fine';
+function setSpeed(mode){if(gesture)return;speedMode=mode;$('precision').checked=mode==='fine';try{localStorage.setItem('gradelink-speed',mode)}catch{}prefSave()}
+for(const bar of document.querySelectorAll('[data-speedbar]'))for(const [mode,label] of [['fine','Fine'],['normal','Normal'],['fast','Fast']]){const b=document.createElement('button');b.textContent=label;b.dataset.speed=mode;b.onclick=()=>setSpeed(mode);bar.append(b)}
+prefSave();for(const k of ['sensitivity','haptics','invert'])$(k).addEventListener('input',prefSave);$('precision').onchange=()=>setSpeed($('precision').checked?'fine':'normal');$('precisionToggle').onclick=()=>setSpeed(speedMode==='fine'?'normal':'fine');
+function syncFullscreen(){const active=!!document.fullscreenElement,b=$('full');b.textContent=active?'⛶ Exit full':'⛶ Fullscreen';b.title=active?'Exit fullscreen':'Enter fullscreen';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(active))}
+$('full').onclick=async()=>{if(gesture){gesture.ended=true;finish(gesture)}try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else throw Error('Unsupported fullscreen')}catch{say('Fullscreen unavailable in this browser')}finally{syncFullscreen();scheduleOrientation()}};
+document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();
+function activateDemo(){if(gesture||jogActive||macroRunning)return;commandEpoch++;demo=true;lastError=0;$('pair').hidden=true;poll();document.querySelector('[data-tab=edit]').click()};$('demo').onclick=activateDemo;$('demo2').onclick=activateDemo;
+$('retryConnection').onclick=()=>{if(!gesture&&!jogActive&&!macroRunning)wakePoll()};$('reconnect').onclick=()=>{if(gesture||jogActive||macroRunning)return;commandEpoch++;demo=false;token='';ready=false;keyReady=false;$('landscapeWorkspace').disabled=true;location.hash='';$('pair').hidden=false;$('tokenInput').value='';say('Enter new pairing token')};
+$('stop').onclick=()=>{commandEpoch++;cancelMacro();cancelJog();if(demo){demo=false;ready=false;keyReady=false;$('landscapeWorkspace').disabled=true;$('pair').hidden=false;say('Demo ended');return}if(gesture){gesture.ended=true;gesture.failed=true}ready=false;keyReady=false;$('landscapeWorkspace').disabled=true;request('/event',{op:'stop'}).then(()=>{say('Stopped · enable on PC');poll()}).catch(error)};
+
+// Orientation is local to this browser, not a command sent to Resolve.
+let orientationMode='auto',lastPanelRotation=null,flipped=false;
+try{flipped=localStorage.getItem('gradelink-flipped')==='1'}catch{}
+try{const saved=localStorage.getItem('gradelink-orientation');if(['portrait','landscape'].includes(saved))orientationMode=saved}catch{}
+let lastViewportKey="";
+function updateOrientation(){
+  const vv=window.visualViewport;const w=Math.floor(vv?.width||window.innerWidth),h=Math.floor(vv?.height||window.innerHeight),actual=w>h?'landscape':'portrait';
+  const desired=orientationMode==='auto'?actual:orientationMode,swap=desired!==actual,angle=((swap?90:0)+(flipped?180:0))%360,rotate=angle!==0;
+  const viewportKey=[w,h,angle,desired,vv?.offsetLeft||0,vv?.offsetTop||0,orientationMode].join(":");if(viewportKey===lastViewportKey)return;lastViewportKey=viewportKey;
+  if(lastPanelRotation!==null&&lastPanelRotation!==angle&&gesture){gesture.ended=true;finish(gesture)}
+  const changed=lastPanelRotation!==angle;lastPanelRotation=angle;
+  const pw=swap?h:w,ph=swap?w:h,b=document.body;b.style.setProperty('--panel-angle',angle+'deg');$('flipPanel').setAttribute('aria-pressed',String(flipped));
+  b.style.setProperty('--panel-w',pw+'px');b.style.setProperty('--panel-h',ph+'px');
+  b.style.setProperty('--view-w',w+'px');b.style.setProperty('--view-h',h+'px');b.style.setProperty('--view-x',(vv?.offsetLeft||0)+'px');b.style.setProperty('--view-y',(vv?.offsetTop||0)+'px');
+  b.classList.toggle('panel-rotated',rotate);b.classList.toggle('sideways-scroll',angle===90||angle===270);b.classList.toggle('layout-landscape',desired==='landscape');b.classList.toggle('layout-portrait',desired==='portrait');b.classList.toggle('panel-narrow',pw<=390);b.classList.toggle('panel-medium',pw<600);b.classList.toggle('fit-short',desired==='landscape'&&ph<305);scheduleLandscapeFit();
+  if(changed){stopScroll();document.querySelector('main').scrollTop=0;document.querySelector('main').scrollLeft=0;window.scrollTo(0,0);}
+  $('rotatePanel').setAttribute('aria-label','Rotate to '+(desired==='portrait'?'landscape':'portrait'));
+  $('autoOrientation').textContent='Screen orientation: '+(orientationMode==='auto'?'Auto':orientationMode==='landscape'?'Landscape · tap for Auto':'Portrait · tap for Auto');
+}
+function chooseOrientation(mode){if(gesture)return;orientationMode=mode;try{localStorage.setItem('gradelink-orientation',mode)}catch{}updateOrientation()}
+$('rotatePanel').onclick=()=>{const landscape=document.body.classList.contains('layout-landscape');chooseOrientation(landscape?'portrait':'landscape')};
+$('autoOrientation').onclick=()=>chooseOrientation('auto');
+$('flipPanel').onclick=()=>{if(gesture)return;flipped=!flipped;try{localStorage.setItem('gradelink-flipped',flipped?'1':'0')}catch{}updateOrientation()};
+// Native compositor scrolling; no per-touch JavaScript scroll writes.
+const surface=document.querySelector('main');
+const markNativeScroll=()=>{nativeScrollUntil=performance.now()+180};window.addEventListener('scroll',markNativeScroll,{passive:true});surface.addEventListener('scroll',markNativeScroll,{passive:true});document.querySelector('.tabs').addEventListener('scroll',markNativeScroll,{passive:true});
+let scrollTouch=null,scrollFrame=0,fling=null,ignoreClickUntil=0;
+const limit=(n,a,b)=>Math.max(a,Math.min(b,n));
+function stopScroll(){if(scrollFrame)cancelAnimationFrame(scrollFrame);scrollFrame=0;fling=null;scrollTouch=null}
+function scrollDraw(now){scrollFrame=0;const t=scrollTouch?.moved?scrollTouch:fling;if(!t)return;
+ if(t===fling){const dt=limit(now-t.last,0,40);t.last=now;t.pos=limit(t.pos+t.velocity*dt,0,t.max);t.velocity*=Math.exp(-dt/320)}
+ if(t.axis==='x')t.target.scrollLeft=t.pos;else t.target.scrollTop=t.pos;
+ if(t===fling&&Math.abs(t.velocity)>.035&&t.pos>0&&t.pos<t.max)scrollFrame=requestAnimationFrame(scrollDraw);else if(t===fling)fling=null;
+}
+function scheduleScroll(){if(!scrollFrame)scrollFrame=requestAnimationFrame(scrollDraw)}
+surface.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!e.isPrimary)return;stopScroll();ignoreClickUntil=0;
+ if(!document.body.classList.contains('sideways-scroll')||document.body.classList.contains('preview-mode')||gesture||e.target.closest('[data-control],[data-jog],input,select,dialog'))return;
+ const [x,y]=panelPoint(e);scrollTouch={id:e.pointerId,x,y,lastX:x,lastY:y,lastTime:performance.now(),tabs:e.target.closest('.tabs'),inner:e.target.closest('#page-settings,#page-macros,#page-deck'),moved:false,velocity:0};
+},{capture:true,passive:true});
+surface.addEventListener('pointermove',e=>{const t=scrollTouch;if(!t||t.id!==e.pointerId)return;const [x,y]=panelPoint(e),dx=x-t.x,dy=y-t.y;
+ if(!t.moved){if(Math.hypot(dx,dy)<6)return;t.moved=true;t.axis=t.tabs&&Math.abs(dx)>Math.abs(dy)?'x':'y';t.target=t.axis==='x'?t.tabs:((t.inner&&t.inner.scrollHeight>t.inner.clientHeight)?t.inner:surface);t.max=Math.max(0,t.axis==='x'?t.target.scrollWidth-t.target.clientWidth:t.target.scrollHeight-t.target.clientHeight);t.pos=t.axis==='x'?t.target.scrollLeft:t.target.scrollTop;try{surface.setPointerCapture(e.pointerId)}catch{}}
+ const now=performance.now(),delta=t.axis==='x'?t.lastX-x:t.lastY-y,dt=Math.max(4,now-t.lastTime);t.pos=limit(t.pos+delta,0,t.max);const v=limit(delta/dt,-6,6);t.velocity=dt>100?v:t.velocity*.2+v*.8;t.lastX=x;t.lastY=y;t.lastTime=now;scheduleScroll();
+},{passive:true});
+function endScroll(e){if(e.type==='lostpointercapture'&&e.target!==surface)return;const t=scrollTouch;if(!t||t.id!==e.pointerId)return;scrollTouch=null;if(scrollFrame)cancelAnimationFrame(scrollFrame);scrollFrame=0;if(!t.moved)return;if(t.axis==='x')t.target.scrollLeft=t.pos;else t.target.scrollTop=t.pos;ignoreClickUntil=performance.now()+350;if(e.type==='pointerup'&&performance.now()-t.lastTime<100&&Math.abs(t.velocity)>.08){fling={...t,last:performance.now()};scheduleScroll()}}
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])surface.addEventListener(ev,endScroll,{passive:true});
+surface.addEventListener('click',e=>{if(performance.now()<ignoreClickUntil){e.preventDefault();e.stopImmediatePropagation();ignoreClickUntil=0}},true);
+window.addEventListener('pagehide',stopScroll);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopScroll()});
+let orientationFrame=0;function scheduleOrientation(){cancelAnimationFrame(orientationFrame);orientationFrame=requestAnimationFrame(updateOrientation)}
+window.addEventListener('resize',scheduleOrientation);window.addEventListener('orientationchange',scheduleOrientation);window.visualViewport?.addEventListener('resize',scheduleOrientation);document.addEventListener('fullscreenchange',scheduleOrientation);updateOrientation();
+
+// Stream length-prefixed JPEG frames over one authenticated connection.
+let previewOn=false,previewEpoch=0,previewTimer=0,previewAbort=null;
+const previewImg=$('previewImage'),previewMsg=$('previewMessage'),previewBtn=$('previewToggle'),previewStats=$('previewStats');
+let previewCtx=null;
+function clearPreviewImage(){clearScopes();previewImg.hidden=true;if(previewCtx){previewImg.width=1;previewImg.height=1;previewCtx=null}previewStats.textContent='Live viewer · waiting'}
+function previewNotice(msg){clearPreviewImage();previewMsg.textContent=msg;previewMsg.hidden=false}
+function stopPreviewLoop(){previewEpoch++;clearTimeout(previewTimer);if(previewAbort)previewAbort.abort();previewAbort=null;clearPreviewImage()}
+function togglePreview(on){if(on&&(gesture||jogActive||macroRunning))return;stopScroll();previewOn=on;stopPreviewLoop();document.body.classList.toggle('preview-mode',on);$('page-preview').hidden=!on;previewBtn.textContent=on?'✕ Exit preview':'▣ Preview';previewBtn.setAttribute('aria-pressed',String(on));if(on){previewNotice('Waiting for viewer…');if(!document.hidden)fetchPreview(previewEpoch)}surface.scrollTop=0;window.scrollTo(0,0);scheduleOrientation();scheduleLandscapeFit()}
+try{const q=localStorage.getItem('gradelink-preview-quality');if(['full','high','low'].includes(q))$('previewQuality').value=q}catch{}
+async function fetchPreview(epoch){
+ if(!previewOn||document.hidden||epoch!==previewEpoch)return;
+ const ctrl=new AbortController();previewAbort=ctrl;let timeout=0,reader=null,latest=null,drawing=false,alive=true,frames=0,lastStat=performance.now();
+ const active=()=>alive&&previewOn&&!document.hidden&&epoch===previewEpoch&&!ctrl.signal.aborted;
+ const watchdog=()=>{clearTimeout(timeout);timeout=setTimeout(()=>ctrl.abort(),4000)};
+ // Keep only the newest complete frame pending decoding; don't build a display queue.
+ async function draw(){if(drawing||!active())return;drawing=true;try{while(latest&&active()){const bytes=latest;latest=null;let bitmap;try{bitmap=await createImageBitmap(new Blob([bytes],{type:'image/jpeg'}));if(!active())break;const w=bitmap.width,h=bitmap.height;if(previewImg.width!==w||previewImg.height!==h){previewImg.width=w;previewImg.height=h}if(!previewCtx)previewCtx=previewImg.getContext('2d',{alpha:false});previewCtx.drawImage(bitmap,0,0);updateScopes();previewImg.hidden=false;previewMsg.hidden=true;frames++;const now=performance.now();if(now-lastStat>=1000){previewStats.textContent=w+' × '+h+' · '+(frames*1000/(now-lastStat)).toFixed(1)+' FPS';frames=0;lastStat=now}}finally{bitmap?.close()}}}catch(e){if(active()){previewNotice('Image decoding failed · retrying');ctrl.abort()}}finally{drawing=false}}
+ try{
+  if(demo||!token)throw Error(demo?'Live preview unavailable in demo mode.':'Pair with your PC to view the preview.');
+  watchdog();const r=await fetch('/preview-stream?quality='+$('previewQuality').value,{headers:{'X-GradeLink-Token':token},signal:ctrl.signal,cache:'no-store'});
+  if(!r.ok){const d=await r.json();throw Error(d.error||'Preview unavailable')}
+  if(!r.body||!window.createImageBitmap)throw Error('Use an updated Android browser for live preview.');
+  reader=r.body.getReader();let chunk=new Uint8Array(0),pos=0;
+  async function exact(n){const out=new Uint8Array(n);let off=0;while(off<n){if(!active())throw Error('Preview stopped');if(pos===chunk.length){const next=await reader.read();if(next.done)throw Error('Preview paused · focus Resolve');watchdog();chunk=next.value;pos=0}const take=Math.min(n-off,chunk.length-pos);out.set(chunk.subarray(pos,pos+take),off);pos+=take;off+=take}return out}
+  while(active()){const header=await exact(4),n=new DataView(header.buffer).getUint32(0);if(n<1||n>8*1024*1024)throw Error('Invalid preview frame');latest=await exact(n);draw()}
+ }catch(e){if(epoch===previewEpoch&&previewOn&&!document.hidden)previewNotice(ctrl.signal.aborted?'Preview interrupted · retrying':e.message||'Preview unavailable')}
+ finally{alive=false;latest=null;clearTimeout(timeout);ctrl.abort();if(reader)try{await reader.cancel()}catch{}if(previewAbort===ctrl)previewAbort=null}
+ if(previewOn&&!document.hidden&&epoch===previewEpoch&&!demo&&token)previewTimer=setTimeout(()=>fetchPreview(epoch),2200)
+}
+previewBtn.onclick=()=>togglePreview(!previewOn);
+$('previewQuality').onchange=()=>{try{localStorage.setItem('gradelink-preview-quality',$('previewQuality').value)}catch{}if(previewOn){stopPreviewLoop();previewNotice('Changing quality…');if(!document.hidden)fetchPreview(previewEpoch)}};
+document.addEventListener('visibilitychange',()=>{if(!previewOn)return;stopPreviewLoop();if(!document.hidden){previewNotice('Resuming viewer…');fetchPreview(previewEpoch)}});
+window.addEventListener('pagehide',stopPreviewLoop);
+window.addEventListener('pageshow',e=>{if(e.persisted&&previewOn&&!document.hidden){stopPreviewLoop();fetchPreview(previewEpoch)}});
+for(const id of ['reconnect','demo','demo2','stop'])$(id).addEventListener('click',()=>{if(previewOn)togglePreview(false)});
+
+// Local customization. Only whitelisted IDs are stored or executed; the PC owns actual key mapping.
+const actionMap=new Map(actions.map(a=>[a[0],a]));
+const getLocal=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}};
+const putLocal=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}};
+const validIds=(items,max)=>Array.isArray(items)?items.filter(k=>actionMap.has(k)).slice(0,max):[];
+function fillActions(el){for(const a of actions){const o=document.createElement('option');o.value=a[0];o.textContent=a[3]+' · '+a[1];el.append(o)}}
+fillActions($('deckAddChoice'));fillActions($('macroStep'));
+const deckDefaults=[{name:'Editing',cols:3,items:['play','split','undo','redo','prev_edit','next_edit','marker','zoom_fit','save']},{name:'Color',cols:2,items:['serial','parallel','layer','bypass','still','node_prev','node_next','node_toggle']}];
+let deckData=getLocal('gradelink-decks',deckDefaults);
+let decks=Array.isArray(deckData)?deckData.filter(d=>d&&typeof d.name==='string').slice(0,12).map(d=>({name:d.name.slice(0,32),cols:[2,3,4].includes(d.cols)?d.cols:3,items:[...new Set(validIds(d.items,40))]})):deckDefaults;
+if(!decks.length)decks=structuredClone(deckDefaults);
+let deckIndex=Math.max(0,Math.min(decks.length-1,Number(getLocal('gradelink-deck-index',0))||0));
+function smallButton(label,fn,aria){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;if(aria)b.setAttribute('aria-label',aria);return b}
+function orderRow(key,i,items,save){const row=document.createElement('div');row.className='deck-item';const label=document.createElement('span');label.textContent=actionMap.get(key)[1];const move=delta=>{[items[i],items[i+delta]]=[items[i+delta],items[i]];save()};const up=smallButton('↑',()=>move(-1),'Move '+label.textContent+' up'),down=smallButton('↓',()=>move(1),'Move '+label.textContent+' down');up.disabled=i===0;down.disabled=i===items.length-1;row.append(label,up,down,smallButton('✕',()=>{items.splice(i,1);save()},'Remove '+label.textContent));return row}
+function renderDeck(){const d=decks[deckIndex];$('deckChoice').replaceChildren(...decks.map((v,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=v.name;return o}));$('deckChoice').value=deckIndex;$('deckName').value=d.name;$('deckCols').value=d.cols;$('deckGrid').style.setProperty('--deck-cols',d.cols);$('deckGrid').replaceChildren(...d.items.map(k=>tile(actionMap.get(k))));$('deckEmpty').hidden=d.items.length>0;$('deckOrder').replaceChildren(...d.items.map((k,i)=>orderRow(k,i,d.items,saveDeck)));$('deckDelete').disabled=decks.length===1}
+function saveDeck(){if(!putLocal('gradelink-decks',decks))say('Deck saved for this session only');putLocal('gradelink-deck-index',deckIndex);renderDeck()}
+$('deckChoice').onchange=()=>{deckIndex=Number($('deckChoice').value);saveDeck()};
+$('deckEdit').onclick=()=>{$('deckEditor').hidden=!$('deckEditor').hidden;$('deckEdit').textContent=$('deckEditor').hidden?'Customize':'Done'};
+$('deckNew').onclick=()=>{if(decks.length>=12){say('Maximum 12 decks');return}const entered=$('deckName').value.trim();const name=entered&&entered!==decks[deckIndex].name?entered:'Deck '+(decks.length+1);decks.push({name,cols:2,items:[]});deckIndex=decks.length-1;saveDeck()};
+$('deckRename').onclick=()=>{const name=$('deckName').value.trim();if(name){decks[deckIndex].name=name;saveDeck()}};
+$('deckDelete').onclick=()=>{if(decks.length<=1)return;decks.splice(deckIndex,1);deckIndex=Math.min(deckIndex,decks.length-1);saveDeck()};
+$('deckCols').onchange=()=>{decks[deckIndex].cols=Number($('deckCols').value);saveDeck()};
+$('deckAdd').onclick=()=>{const d=decks[deckIndex],k=$('deckAddChoice').value;if(d.items.length<40&&!d.items.includes(k)){d.items.push(k);saveDeck()}};
+renderDeck();
+
+let macroData=getLocal('gradelink-macros',[]),macros=Array.isArray(macroData)?macroData.filter(m=>m&&typeof m.name==='string').slice(0,20).map(m=>({name:m.name.slice(0,32),steps:validIds(m.steps,6)})).filter(m=>m.steps.length):[];
+let draft=[],macroRunning=false,macroEpoch=0,editingMacro=-1;
+function renderDraft(){$('macroOrder').replaceChildren(...draft.map((k,i)=>orderRow(k,i,draft,renderDraft)));$('macroSave').disabled=!draft.length;$('macroAdd').disabled=draft.length>=6}
+function renderMacros(){$('macroList').replaceChildren(...macros.map((m,i)=>{const card=document.createElement('div');card.className='feature-card';const head=document.createElement('div');head.className='feature-head';const b=document.createElement('b');b.textContent=m.name;head.append(b);const list=document.createElement('p');list.className='subline';list.textContent=m.steps.map(k=>actionMap.get(k)[1]).join(' → ');const row=document.createElement('div');row.className='feature-row';row.append(smallButton('Run',()=>confirmMacro(m)),smallButton('Edit',()=>{if(macroRunning)return;editingMacro=i;$('macroName').value=m.name;draft=[...m.steps];renderDraft();setText($('macroState'),'Editing '+m.name)}),smallButton('Delete',()=>{if(macroRunning)return;macros.splice(i,1);clearDraft();saveMacros()}));card.append(head,list,row);return card}))}
+function saveMacros(){if(!putLocal('gradelink-macros',macros))setText($('macroState'),'Saved for this session only');renderMacros()}
+function clearDraft(){draft=[];editingMacro=-1;$('macroName').value='';renderDraft()}
+$('macroAdd').onclick=()=>{if(draft.length<6){draft.push($('macroStep').value);renderDraft()}};
+$('macroClear').onclick=clearDraft;
+$('macroSave').onclick=()=>{if(macroRunning||!draft.length)return;const name=$('macroName').value.trim();if(!name){setText($('macroState'),'Enter a macro name.');return}const m={name,steps:[...draft]};if(editingMacro>=0)macros[editingMacro]=m;else if(macros.length<20)macros.push(m);else{setText($('macroState'),'Maximum 20 macros.');return}clearDraft();setText($('macroState'),'Saved '+name);saveMacros()};
+function confirmMacro(m){if(!keyReady||gesture||jogActive||macroRunning){say('Enable remote and focus Resolve first');return}if(m.steps.some(k=>!keyLabels[k])){say('Assign all macro shortcuts on PC first');return}pendingMacro={name:m.name,steps:[...m.steps]};pendingAction=null;$('confirmTitle').textContent='Run '+m.name+'?';$('confirmText').textContent=m.steps.map(k=>actionMap.get(k)[1]).join(' → ')+'. This can change the project.';$('confirmBox').showModal()}
+function cancelMacro(){macroEpoch++;if(macroRunning){macroRunning=false;$('macroStop').disabled=true;setText($('macroState'),'Cancelled · completed actions are not undone')}}
+$('macroStop').onclick=cancelMacro;
+async function runMacro(m){if(!keyReady||gesture||jogActive||macroRunning)return;macroRunning=true;const epoch=++macroEpoch;$('macroStop').disabled=false;try{for(let i=0;i<m.steps.length;i++){if(epoch!==macroEpoch||!keyReady||document.hidden)throw Error('Cancelled');setText($('macroState'),m.name+' · '+(i+1)+' / '+m.steps.length);await send({op:'key',control:m.steps[i]},()=>epoch===macroEpoch&&!document.hidden);if(i+1<m.steps.length)await new Promise(r=>setTimeout(r,180))}if(epoch===macroEpoch)setText($('macroState'),'Sent '+m.steps.length+' actions')}catch(e){if(epoch===macroEpoch)setText($('macroState'),'Stopped · '+e.message+' · earlier actions may have run')}finally{if(epoch===macroEpoch){macroRunning=false;$('macroStop').disabled=true;wakePoll()}}}
+renderDraft();renderMacros();
+
+// Jog only sends a bounded group of frame shortcuts, no infinite repeat or backlog.
+let jogActive=null,jogInFlight=false,jogRotation=0,jogNextAt=0,jogTimer=0;
+const jog=$('jog');
+function jogAngle(e){const r=jog.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))}
+function cancelJog(){clearTimeout(jogTimer);jogTimer=0;if(jogActive){jogActive=null;jog.classList.remove('active')}}
+function jogFlush(g){if(jogActive!==g||jogInFlight||!g.pending||!keyReady)return;const wait=jogNextAt-performance.now();if(wait>0){clearTimeout(jogTimer);jogTimer=setTimeout(()=>jogFlush(g),wait);return}const count=Math.sign(g.pending)*Math.min(6,Math.abs(g.pending));g.pending-=count;jogInFlight=true;send({op:'jog',count},()=>jogActive===g&&!document.hidden).then(()=>{g.sent+=count;setText($('jogCount'),String(g.sent))}).catch(()=>cancelJog()).finally(()=>{jogInFlight=false;jogNextAt=performance.now()+60;if(jogActive===g)jogFlush(g)})}
+jog.addEventListener('pointerdown',e=>{if(!keyReady||!keyLabels.prev_frame||!keyLabels.next_frame||gesture||macroRunning||jogActive||jogInFlight)return;if(e.button!==0)return;e.preventDefault();jog.setPointerCapture(e.pointerId);jogActive={id:e.pointerId,angle:jogAngle(e),fraction:0,pending:0,sent:0};setText($('jogCount'),'0');jog.classList.add('active')});
+jog.addEventListener('pointermove',e=>{const g=jogActive;if(!g||g.id!==e.pointerId)return;let angle=jogAngle(e),delta=angle-g.angle;while(delta>Math.PI)delta-=2*Math.PI;while(delta<-Math.PI)delta+=2*Math.PI;g.angle=angle;g.fraction+=delta;let steps=Math.trunc(g.fraction/(Math.PI/9));if(!steps)return;g.fraction-=steps*Math.PI/9;g.pending=Math.max(-12,Math.min(12,g.pending+steps*Number($('jogRate').value)));jogRotation=(jogRotation+steps*20)%360;$('jogMarker').style.transform='rotate('+jogRotation+'deg)';if($('haptics').checked&&navigator.vibrate)navigator.vibrate(5);jogFlush(g)});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])jog.addEventListener(ev,e=>{if(jogActive?.id===e.pointerId){cancelJog();wakePoll()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelJog();cancelMacro()}});
+window.addEventListener('pagehide',()=>{cancelJog();cancelMacro()});
+
+// Approximate scopes sampled from already-decoded JPEG on the phone, max 4 Hz.
+let sampleCanvas=null,lastScope=0;
+const scopeCanvas=$('scopeCanvas'),scopeMode=$('scopeMode');
+function clearScopes(){scopeCanvas.getContext('2d').clearRect(0,0,360,100)}
+scopeMode.onchange=()=>{$('scopePanel').hidden=scopeMode.value==='none';lastScope=0;clearScopes();if(previewCtx&&!previewImg.hidden)updateScopes()};
+function updateScopes(){const mode=scopeMode.value,now=performance.now();if(mode==='none'||now-lastScope<250)return;lastScope=now;try{if(!sampleCanvas){sampleCanvas=document.createElement('canvas');sampleCanvas.width=96;sampleCanvas.height=54}const sc=sampleCanvas.getContext('2d',{willReadFrequently:true});sc.drawImage(previewImg,0,0,96,54);const data=sc.getImageData(0,0,96,54).data,ctx=scopeCanvas.getContext('2d');ctx.fillStyle='#101318';ctx.fillRect(0,0,360,100);ctx.strokeStyle='#353a42';ctx.lineWidth=1;for(let y of [10,30,50,70,90]){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(360,y);ctx.stroke()}const luma=(r,g,b)=>.2126*r+.7152*g+.0722*b;if(mode==='hist'){const bins=new Uint32Array(64);for(let i=0;i<data.length;i+=4)bins[Math.min(63,Math.floor(luma(data[i],data[i+1],data[i+2])/4))]++;const max=Math.max(1,...bins);ctx.fillStyle='#cecbdb';for(let i=0;i<64;i++){const h=80*bins[i]/max;ctx.fillRect(i*360/64,90-h,360/64-1,h)}}else{ctx.globalAlpha=.19;const colors=mode==='rgb'?['#ff7272','#75ee99','#78a8ff']:['#d9dfeb'];for(let c=0;c<colors.length;c++){ctx.fillStyle=colors[c];const span=360/colors.length;for(let i=0;i<data.length;i+=4){const x=(i/4)%96,v=mode==='rgb'?data[i+c]:luma(data[i],data[i+1],data[i+2]);ctx.fillRect(c*span+x*span/96,90-v*80/255,2,2)}}ctx.globalAlpha=1}ctx.fillStyle='#d1d4dc';ctx.font='9px system-ui';ctx.fillText('Preview '+(mode==='hist'?'histogram':mode==='wave'?'luma waveform':'RGB parade')+' · approximate',5,9)}catch{}}
+
+
+// Fit each shortcut/primary grid to its actual available height. Long lists
+// stay accessible via paging instead of extending the landscape viewport.
+var landscapeFitReady=false,landscapeFitFrame=0;
+const fitGrids=new Map();
+const landscapeGridIds=['editKeys','transportKeys','colorKeys','favoriteKeys','deckGrid','adjustments'];
+function landscapeCapacity(width,height,minWidth,minHeight,desiredColumns=null){
+ const cols=desiredColumns||Math.max(1,Math.min(7,Math.floor((width+5)/(minWidth+5))));
+ const rows=Math.max(1,Math.min(5,Math.floor((height+5)/(minHeight+5))));
+ return {cols,rows,capacity:cols*rows};
+}
+function fitPager(grid,id){
+ const section=grid.parentElement,pager=document.createElement('div');pager.className='fit-pager';pager.hidden=true;pager.setAttribute('aria-label','Control pages');
+ const prev=smallButton('◀ Previous',()=>{const v=fitGrids.get(id);if(!gesture&&!jogActive&&!macroRunning&&v.page>0){v.page--;fitLandscape()}});
+ const next=smallButton('Next ▶',()=>{const v=fitGrids.get(id);if(!gesture&&!jogActive&&!macroRunning&&v.page+1<v.pages){v.page++;fitLandscape()}});
+ const label=document.createElement('span');label.setAttribute('aria-live','polite');pager.append(prev,label,next);section.append(pager);grid.classList.add('fit-grid');
+ return {grid,section,pager,prev,next,label,page:0,pages:1};
+}
+function scheduleLandscapeFit(){
+ if(!landscapeFitReady||landscapeFitFrame)return;
+ landscapeFitFrame=requestAnimationFrame(()=>{landscapeFitFrame=0;fitLandscape()});
+}
+function fitLandscape(){
+ if(!landscapeFitReady)return;
+ const on=document.body.classList.contains('layout-landscape')&&!document.body.classList.contains('preview-mode');
+ for(const [id,v] of fitGrids){
+  const {grid,section,pager}=v,items=Array.from(grid.children);
+  if(!on){pager.hidden=true;items.forEach(e=>e.hidden=false);continue}
+  if(section.hidden||!grid.clientWidth)continue;
+  // First measure without pagination; reserve the pager row only if needed.
+  pager.hidden=true;
+  const width=grid.clientWidth,short=document.body.classList.contains('fit-short');
+  const minWidth=id==='adjustments'?120:108;
+  const minHeight=id==='adjustments'?(short?66:76):(short?38:47);
+  const desired=id==='deckGrid'?decks[deckIndex].cols:null;
+  let cap=landscapeCapacity(width,grid.clientHeight,minWidth,minHeight,desired);
+  if(items.length>cap.capacity){pager.hidden=false;cap=landscapeCapacity(width,grid.clientHeight,minWidth,minHeight,desired)}
+  v.pages=Math.max(1,Math.ceil(items.length/cap.capacity));v.page=Math.min(v.page,v.pages-1);
+  grid.style.setProperty('--fit-columns',cap.cols);
+  grid.style.setProperty('--fit-rows',Math.max(1,Math.min(cap.rows,Math.ceil(Math.max(1,items.length)/cap.cols))));
+  const start=v.page*cap.capacity;
+  items.forEach((el,i)=>el.hidden=i<start||i>=start+cap.capacity);
+  setText(v.label,(v.page+1)+' / '+v.pages);
+  v.prev.disabled=v.page===0;v.next.disabled=v.page>=v.pages-1;
+  pager.hidden=v.pages===1;
+ }
+}
+for(const id of landscapeGridIds){const grid=$(id);fitGrids.set(id,fitPager(grid,id))}
+landscapeFitReady=true;
+if(typeof MutationObserver!=='undefined'){
+ const watcher=new MutationObserver(scheduleLandscapeFit);
+ for(const v of fitGrids.values())watcher.observe(v.grid,{childList:true});
+ watcher.observe($('deckEditor'),{attributes:true,attributeFilter:['hidden']});
+ watcher.observe($('pair'),{attributes:true,attributeFilter:['hidden']});
+}
+if(typeof ResizeObserver!=='undefined'){
+ const observer=new ResizeObserver(scheduleLandscapeFit);observer.observe(surface);for(const v of fitGrids.values())observer.observe(v.section);
+}
+scheduleLandscapeFit();
+wakePoll();
+</script></body></html>

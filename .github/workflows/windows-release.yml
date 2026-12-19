@@ -1,0 +1,28 @@
+name: Build Windows release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+          }
+      - name: Build portable EXE and installer
+        shell: pwsh
+        run: ./Build_Windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GradeLink-1.0.1-Windows-x64
+          path: build/release/*
+          if-no-files-found: error

@@ -1,0 +1,35 @@
+# Per-user calibration, screen signatures, shortcuts, exported profiles
+*.json
+!shortcuts.example.json
+*.tmp
+*.log
+launcher_error.txt
+*.bak
+*.key
+*.pem
+*.pfx
+*.p12
+.env
+.env.*
+adbkey*
+# Local runtime and dependencies
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.build-venv/
+platform-tools/
+*.exe
+*.dll
+*.pyd
+*.zip
+*.sha256
+build/
+dist/
+*.spec
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
