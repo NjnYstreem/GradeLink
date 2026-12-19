@@ -5,7 +5,7 @@ import tempfile
 import threading
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 import gradelink as gl
 from workspace import Workspace
 from test_core import DummyWin,MockPreview
@@ -25,9 +25,10 @@ def main():
                 page=browser.new_page(viewport={'width':760,'height':360},device_scale_factor=1,is_mobile=True,has_touch=True)
                 errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
                 page.goto(f'http://127.0.0.1:{server.server_port}/#{server.token}')
-                page.wait_for_function("document.body.classList.contains('layout-landscape') && !document.querySelector('[data-key=play]').disabled")
+                page.locator('body.layout-landscape').wait_for(state='attached')
+                expect(page.locator('[data-key=play]').first).to_be_enabled()
                 page.locator('[data-tab=wheels]').click()
-                page.wait_for_function("!document.getElementById('page-wheels').hidden")
+                expect(page.locator('#page-wheels')).to_be_visible()
                 page.wait_for_timeout(150)
                 assert page.locator('#landscapeWorkspace').is_visible()
                 assert page.locator('#wheels .wheel').count()==4
@@ -41,14 +42,14 @@ def main():
                 pager.get_by_role('button',name='Next ▶').click()
                 assert not first.is_visible()
                 page.set_viewport_size({'width':390,'height':844})
-                page.wait_for_function("document.body.classList.contains('layout-portrait')")
-                page.wait_for_function("[...document.querySelectorAll('#editKeys .keytile')].every(e=>!e.hidden)")
+                page.locator('body.layout-portrait').wait_for(state='attached')
+                expect(page.locator('#editKeys .keytile[hidden]')).to_have_count(0)
                 page.locator('[data-tab=deck]').click();page.locator('#deckEdit').click()
                 page.locator('#deckName').fill('Test deck');page.locator('#deckNew').click()
                 page.locator('#deckAddChoice').select_option('marker');page.locator('#deckAdd').click()
                 assert page.locator('#deckGrid [data-key=marker]').count()==1
                 page.reload()
-                page.wait_for_function("!document.querySelector('[data-key=play]').disabled")
+                expect(page.locator('[data-key=play]').first).to_be_enabled()
                 page.locator('[data-tab=deck]').click()
                 assert page.locator('#deckGrid [data-key=marker]').count()==1
                 assert not errors,errors
