@@ -1,0 +1,69 @@
+name: Publish GradeLink 1.0.1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-1.0.1.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.repository == 'NjnYstreem/GradeLink' && github.event.head_commit.message == 'Publish GradeLink v1.0.1 for Windows x64'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build app and installer
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --version=6.4.3 -y --no-progress
+            if ($LASTEXITCODE) { throw 'Installer compiler unavailable' }
+          }
+          ./Build_Windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: build/release/*
+          if-no-files-found: error
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-x64
+          path: release
+      - name: Verify files and publish version 1.0.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: NjnYstreem/GradeLink
+        run: |
+          cd release
+          exe=GradeLink-1.0.1-Setup-x64.exe
+          zip=GradeLink-1.0.1-Windows-x64-Portable.zip
+          sha256sum -c "$exe.sha256" "$zip.sha256"
+          unzip -tq "$zip"
+          cat > notes.md <<'EOF'
+          Control DaVinci Resolve on Windows from your Android browser over USB or trusted private Wi-Fi.
+
+          ### Getting started
+          Download the **Setup-x64.exe** installer or extract the entire **Windows-x64-Portable.zip** and open GradeLink.exe. Both builds include Python. USB requires Android Platform-Tools and USB debugging.
+
+          ### Highlights
+          - Adjust Lift, Gamma, Gain and Offset with touch controls, master dials and individual resets.
+          - Split clips, scrub frames, build shortcut decks and follow Resolve workspaces.
+          - Monitor your mapped viewer with optional live preview and scopes.
+          - Bookmark persistent pairing links. USB and Wi-Fi use separate keys. A change to your PC's Wi-Fi address requires an updated bookmark.
+
+          These Windows builds are unsigned. Test mappings on a spare project. Wi-Fi uses plain HTTP, so use a trusted private network. Keep pairing links private.
+
+          [Setup and calibration](https://github.com/NjnYstreem/GradeLink/blob/v1.0.1/README.md) · [Report an issue](https://github.com/NjnYstreem/GradeLink/issues)
+          EOF
+          gh release create v1.0.1 "$exe" "$zip" "$exe.sha256" "$zip.sha256" --target "$GITHUB_SHA" --title "GradeLink v1.0.1" --notes-file notes.md
+          gh release view v1.0.1 --json url,tagName,isDraft,assets --jq '[.url,.tagName,.isDraft,.assets[].name]'
